@@ -128,12 +128,18 @@ Presets Only)</a></li>
 <li><a href="#music-playback" id="toc-music-playback">Music
 Playback</a></li>
 <li><a href="#general" id="toc-general">General</a></li>
+<li><a href="#transparency-tuning"
+id="toc-transparency-tuning">Transparency Tuning</a></li>
+<li><a href="#rebindable-shortcut-editor"
+id="toc-rebindable-shortcut-editor">Rebindable Shortcut Editor</a></li>
 </ul></li>
 <li><a href="#mouse-and-context-menu"
 id="toc-mouse-and-context-menu">Mouse and Context Menu</a>
 <ul>
 <li><a href="#file-drag-and-drop" id="toc-file-drag-and-drop">File Drag
 and Drop</a></li>
+<li><a href="#touch-and-pen-gestures"
+id="toc-touch-and-pen-gestures">Touch and Pen Gestures</a></li>
 <li><a href="#context-menu-commands"
 id="toc-context-menu-commands">Context Menu Commands</a></li>
 </ul></li>
@@ -147,15 +153,16 @@ id="toc-transitions-and-timing">Transitions and Timing</a></li>
 id="toc-hard-cuts-beat-detection">Hard Cuts (Beat Detection)</a></li>
 <li><a href="#song-title-and-messages"
 id="toc-song-title-and-messages">Song Title and Messages</a></li>
-<li><a href="#audio-analysis" id="toc-audio-analysis">Audio
-Analysis</a></li>
 <li><a href="#graphics-and-rendering"
 id="toc-graphics-and-rendering">Graphics and Rendering</a></li>
-<li><a href="#image-cache" id="toc-image-cache">Image Cache</a></li>
+<li><a href="#image-cache-and-audio-analysis"
+id="toc-image-cache-and-audio-analysis">Image Cache and Audio
+Analysis</a></li>
 <li><a href="#windowed-mode" id="toc-windowed-mode">Windowed
 Mode</a></li>
 <li><a href="#miscellaneous"
 id="toc-miscellaneous">Miscellaneous</a></li>
+<li><a href="#fonts" id="toc-fonts">Fonts</a></li>
 <li><a href="#advanced-preferences"
 id="toc-advanced-preferences">Advanced Preferences</a></li>
 </ul></li>
@@ -168,6 +175,8 @@ Transitions</a></li>
 <li><a href="#preset-lock" id="toc-preset-lock">Preset Lock</a></li>
 <li><a href="#preset-rating" id="toc-preset-rating">Preset
 Rating</a></li>
+<li><a href="#preset-annotations" id="toc-preset-annotations">Preset
+Annotations</a></li>
 <li><a href="#preset-directory" id="toc-preset-directory">Preset
 Directory</a></li>
 <li><a href="#preset-renaming" id="toc-preset-renaming">Preset
@@ -180,11 +189,13 @@ Editing</a></li>
 <li><a href="#preset-scheduling" id="toc-preset-scheduling">Preset
 Scheduling</a></li>
 </ul></li>
+<li><a href="#shadertoy-presets" id="toc-shadertoy-presets">Shadertoy
+Presets</a></li>
 <li><a href="#audio" id="toc-audio">Audio</a>
 <ul>
 <li><a href="#multichannel-mixing"
 id="toc-multichannel-mixing">Multichannel Mixing</a></li>
-<li><a href="#audio-analysis-1" id="toc-audio-analysis-1">Audio
+<li><a href="#audio-analysis" id="toc-audio-analysis">Audio
 Analysis</a></li>
 <li><a href="#playback-transport-behavior"
 id="toc-playback-transport-behavior">Playback Transport
@@ -319,6 +330,9 @@ UI)</td>
 </tr>
 </tbody>
 </table>
+<p>In fullscreen, the mouse cursor auto-hides after a short period of
+inactivity within the window and reappears when the mouse moves or the
+context menu is open; it is restored when leaving fullscreen.</p>
 <h2 id="keyboard-shortcuts">Keyboard Shortcuts</h2>
 <p>Note: keyboard shortcuts assume the MilkDrop visualization window is
 focused, and that foobar2000 or the operating system has not reassigned
@@ -670,6 +684,100 @@ compile</td>
 </tr>
 </tbody>
 </table>
+<h3 id="transparency-tuning">Transparency Tuning</h3>
+<p>These shortcuts fine-tune the per-pixel transparency used by the
+<strong>Transparent</strong> window mode (F10, Default UI windowed
+only). They only have a visible effect while transparency is active,
+they persist across sessions, and they work whether or not rebindable
+keyboard shortcuts are enabled (when enabled, they can be reassigned in
+the shortcut editor).</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Parameter</th>
+<th>Default</th>
+<th>Range</th>
+<th>Controls</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SHIFT+UP / SHIFT+DOWN</td>
+<td>Key strength</td>
+<td>100%</td>
+<td>0–400%</td>
+<td>How quickly pixel brightness becomes opaque</td>
+</tr>
+<tr>
+<td>CTRL+SHIFT+UP / DOWN</td>
+<td>Opacity floor</td>
+<td>0%</td>
+<td>0–100%</td>
+<td>Minimum opacity added to every pixel</td>
+</tr>
+<tr>
+<td>CTRL+UP / CTRL+DOWN</td>
+<td>Transparency amount</td>
+<td>100%</td>
+<td>0–100%</td>
+<td>How much of the brightness keying is applied overall</td>
+</tr>
+</tbody>
+</table>
+<p>Per pixel, on-screen opacity is
+<code>saturate(brightness × key_strength + opacity_floor)</code>,
+blended toward the fully opaque frame by the transparency amount. At the
+defaults, dark and black regions are see-through to the desktop while
+bright regions stay solid. Starting from the defaults:</p>
+<ul>
+<li><strong>SHIFT+UP</strong> (key strength up): more of the image turns
+solid — dim midtones that were see-through fill in; the transparent
+region shrinks.</li>
+<li><strong>SHIFT+DOWN</strong> (key strength down): more of the image
+turns transparent — only bright highlights survive; pushed far, almost
+everything fades to the desktop.</li>
+<li><strong>CTRL+SHIFT+UP</strong> (floor up): the see-through dark
+areas fill back in uniformly; at 100% the whole window is opaque.</li>
+<li><strong>CTRL+DOWN</strong> (transparency amount down): the whole
+effect fades toward solid; at 0% the window is fully opaque.</li>
+<li><strong>CTRL+UP</strong> and <strong>CTRL+SHIFT+DOWN</strong> do
+nothing from a fresh state — transparency amount is already at its
+maximum and the floor at its minimum, so they only move after the
+opposite key has been used.</li>
+</ul>
+<p>The context menu's <strong>Reset Opacity</strong> command (shown
+while transparent) restores all three values to their defaults.</p>
+<h3 id="rebindable-shortcut-editor">Rebindable Shortcut Editor</h3>
+<p>When <strong>Enable rebindable keyboard shortcuts</strong> is on in
+Advanced Preferences, the built-in key map can be overridden per action
+from a visual editor. Open it from the right-click context menu via
+<strong>Edit Keybindings...</strong> (this dialog is available only in
+builds compiled with hotkey support). Per-action overrides are persisted
+to <code>milk2_key.db</code> in the milkdrop2 configuration directory
+and layered over the built-in defaults.</p>
+<p>The editor lists every remappable command with two columns:</p>
+<ul>
+<li><strong>Command</strong> — the action name.</li>
+<li><strong>Shortcut</strong> — its current key combination. Overridden
+actions are marked <strong>(custom)</strong>; unbound actions show
+<strong>(unbound)</strong>.</li>
+</ul>
+<p>Editor controls:</p>
+<ul>
+<li><strong>New shortcut</strong> — a capture box; press the desired key
+combination (with optional Ctrl/Alt/Shift) to record it.</li>
+<li><strong>Assign</strong> — bind the captured combination to the
+selected command.</li>
+<li><strong>Reset</strong> — restore the selected command to its
+built-in default.</li>
+<li><strong>Reset All</strong> — restore every command to its default
+(after confirmation).</li>
+<li><strong>Close</strong> — dismiss the editor.</li>
+</ul>
+<p>Changes take effect immediately. Actions with no default binding (for
+example, opening the annotation manager or schedule editor) can be given
+a key here.</p>
 <h2 id="mouse-and-context-menu">Mouse and Context Menu</h2>
 <table>
 <thead>
@@ -708,6 +816,9 @@ at a time:</p>
 <ul>
 <li><code>.milk</code> or <code>.milk2</code>: loads the dropped
 preset.</li>
+<li><code>.milk3</code>, <code>.glsl</code>, <code>.frag</code>, or
+<code>.fs</code>: loads/imports the dropped Shadertoy preset (in builds
+compiled with Shadertoy support).</li>
 <li><code>.wave</code>: imports a custom wave into the first available
 wave slot.</li>
 <li><code>.shape</code>: imports a custom shape into the first available
@@ -720,6 +831,37 @@ sprite.</li>
 <code>.tga</code>, <code>.jpeg</code>, <code>.jfif</code>,
 <code>.dib</code>, <code>.tiff</code>, <code>.tif</code>,
 <code>.webp</code>, <code>.gif</code>, and <code>.avif</code>.</p>
+<h3 id="touch-and-pen-gestures">Touch and Pen Gestures</h3>
+<p>When the visualization window has touch or pen input, the following
+gestures are recognized:</p>
+<table>
+<thead>
+<tr>
+<th>Gesture</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pan (vertical drag)</td>
+<td>Raise (drag up) or lower (drag down) the current preset's
+rating</td>
+</tr>
+<tr>
+<td>Twist / rotate</td>
+<td>Toggle the current preset's <strong>Favorite</strong> flag</td>
+</tr>
+<tr>
+<td>Two-finger tap</td>
+<td>Toggle the FPS display</td>
+</tr>
+<tr>
+<td>Press-and-tap</td>
+<td>Step to the previous / next preset by the side tapped (blocked while
+a preset schedule is active or the preset is locked)</td>
+</tr>
+</tbody>
+</table>
 <h3 id="context-menu-commands">Context Menu Commands</h3>
 <p>Right-clicking the visualization (or pressing the Context Menu key)
 opens a popup menu with runtime controls.</p>
@@ -781,6 +923,23 @@ override when non-empty.</td>
 <td>Toggles the startup/help overlay text.</td>
 </tr>
 <tr>
+<td>Edit Annotations...</td>
+<td>Opens the preset annotation manager. Shown only when preset
+annotations are enabled. Disabled while other dialogs are open.</td>
+</tr>
+<tr>
+<td>Edit Schedule...</td>
+<td>Opens the preset schedule editor for <code>milk2_sch.csv</code>.
+Shown only when the preset schedule editor is enabled. Disabled while
+other dialogs are open.</td>
+</tr>
+<tr>
+<td>Edit Keybindings...</td>
+<td>Opens the keyboard shortcut editor. Shown only when rebindable
+keyboard shortcuts are enabled. Disabled while other dialogs are
+open.</td>
+</tr>
+<tr>
 <td>Open Preferences</td>
 <td>Opens MilkDrop 2 preferences. Disabled in fullscreen.</td>
 </tr>
@@ -803,7 +962,7 @@ fullscreen.</td>
 <code>100</code> using the behavior script from <code>[img100]</code> in
 <code>milk2_img.ini</code>.</p>
 <p>Menu command descriptions can be toggled in Advanced Preferences via
-<strong>Add context menu descriptions</strong>.</p>
+<strong>Enable context menu descriptions</strong>.</p>
 <h2 id="preferences">Preferences</h2>
 <p>Open <strong>File &gt; Preferences &gt; Visualization &gt; MilkDrop
 2</strong> to configure the component. Settings are stored in
@@ -1091,28 +1250,6 @@ lookup.</li>
 <li>If the expression is valid but resolves to a missing file, no
 artwork is shown.</li>
 </ul>
-<h3 id="audio-analysis">Audio Analysis</h3>
-<table>
-<thead>
-<tr>
-<th>Setting</th>
-<th>Default</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Bass/midrange crossover</td>
-<td>200 Hz</td>
-<td>Frequency boundary between bass and midrange bands.</td>
-</tr>
-<tr>
-<td>Midrange/treble crossover</td>
-<td>4000 Hz</td>
-<td>Frequency boundary between midrange and treble bands.</td>
-</tr>
-</tbody>
-</table>
 <h3 id="graphics-and-rendering">Graphics and Rendering</h3>
 <table>
 <thead>
@@ -1160,7 +1297,8 @@ render at a smaller internal resolution stretched up for display.</td>
 </tr>
 </tbody>
 </table>
-<h3 id="image-cache">Image Cache</h3>
+<h3 id="image-cache-and-audio-analysis">Image Cache and Audio
+Analysis</h3>
 <table>
 <thead>
 <tr>
@@ -1171,14 +1309,30 @@ render at a smaller internal resolution stretched up for display.</td>
 </thead>
 <tbody>
 <tr>
-<td>Maximum images</td>
-<td>32</td>
-<td>Maximum number of textures to keep cached in GPU memory.</td>
+<td>Max. video memory</td>
+<td>16 MB</td>
+<td>Maximum video RAM for texture caching. Range: 0–2 GB. The
+image-count cap is no longer exposed; the texture cache is governed
+solely by this byte budget (LRU eviction).</td>
 </tr>
 <tr>
-<td>Maximum bytes</td>
-<td>16 MB</td>
-<td>Maximum video RAM for texture caching. Range: 0–2 GB.</td>
+<td>Bass/Mid</td>
+<td>200 Hz</td>
+<td>Frequency boundary between the bass and midrange bands.</td>
+</tr>
+<tr>
+<td>Mid/Treble</td>
+<td>4000 Hz</td>
+<td>Frequency boundary between the midrange and treble bands.</td>
+</tr>
+<tr>
+<td>FFT size</td>
+<td>2048</td>
+<td>FFT window size (in samples) used to build the high-resolution
+spectrum read by <code>GetFFT</code>/<code>get_fft</code> in pixel
+shaders. Options: 512, 1024, 2048, 4096, 8192. Must be a power of two;
+larger values give finer frequency resolution. Does not affect beat
+detection.</td>
 </tr>
 </tbody>
 </table>
@@ -1245,9 +1399,25 @@ corner of the screen.</td>
 </tr>
 </tbody>
 </table>
+<h3 id="fonts">Fonts</h3>
+<p>The <strong>Fonts...</strong> button on the preferences page opens a
+<strong>Fonts</strong> dialog for configuring the typefaces used by
+on-screen text (the main help/info text, song titles, preset info, and
+additional named font slots).</p>
+<p>Each font row has a combo box for choosing the face; the combo boxes
+render each face name <strong>in its own typeface</strong>, so you can
+preview how each font looks before selecting it. The dialog also exposes
+each slot's size, bold/italic style, and color where applicable. Changes
+apply when you confirm the dialog.</p>
+<p>The <strong>Liga</strong> column's checkboxes are disabled
+(read-only). Standard ligatures (e.g., "fi") are enabled for all fonts
+by default; only the song-title font sets this automatically, disabling
+ligatures when its face would otherwise force an unwanted "Th"
+ligature.</p>
 <h3 id="advanced-preferences">Advanced Preferences</h3>
 <p>Open <strong>File &gt; Preferences &gt; Advanced &gt; Visualization
 &gt; MilkDrop 2</strong> to access advanced settings.</p>
+<p>Settings are listed below in the order they appear in the dialog.</p>
 <table>
 <thead>
 <tr>
@@ -1286,6 +1456,70 @@ development.</td>
 <code>milkdrop2\cache\</code> when foobar2000 exits.</td>
 </tr>
 <tr>
+<td>Enable context menu descriptions</td>
+<td>On</td>
+<td>Enable descriptive text for context-menu commands in Default
+UI.</td>
+</tr>
+<tr>
+<td>Enable preset schedule editor</td>
+<td>Off</td>
+<td>Show the <strong>Edit Schedule...</strong> context-menu command for
+editing <code>milk2_sch.csv</code>. When off, the command is
+hidden.</td>
+</tr>
+<tr>
+<td>Enable preset annotations</td>
+<td>Off</td>
+<td>Enable per-preset ratings, flags, and notes stored in
+<code>milk2_tag.db</code>, and show the <strong>Edit
+Annotations...</strong> context-menu command. When off, none of the
+annotation behavior is active.</td>
+</tr>
+<tr>
+<td>Enable rebindable keyboard shortcuts</td>
+<td>Off</td>
+<td>Enable the hotkey editor and per-action key overrides persisted to
+<code>milk2_key.db</code>, layered over the built-in key map.
+<em>(Available only in builds compiled with hotkey support.)</em></td>
+</tr>
+<tr>
+<td>Enable per-pixel window transparency</td>
+<td>Off</td>
+<td>Enable the DirectComposition per-pixel transparent window path used
+by the <strong>Transparent</strong> window mode (F10). Hidden when
+running under Wine/Proton, where it is unsupported.</td>
+</tr>
+<tr>
+<td>Enable remote control</td>
+<td>Off</td>
+<td>Enable Milkwave-compatible named pipe control via
+<code>\\.\pipe\Milkwave_&lt;foobar2000 PID&gt;_&lt;instance ID&gt;</code>.
+Applied when the visualization instance is created.</td>
+</tr>
+<tr>
+<td>Enable Spout output</td>
+<td>Off</td>
+<td>Share the live visualization as a GPU texture over Spout for OBS,
+Resolume, TouchDesigner, and other Spout-aware apps. <em>(Available only
+in builds compiled with Spout support.)</em></td>
+</tr>
+<tr>
+<td>Enable HDR output</td>
+<td>Off</td>
+<td>Enable the opt-in scRGB FP16 HDR presentation path with HDR10
+display detection. <em>(Available only in builds compiled with HDR
+support.)</em></td>
+</tr>
+<tr>
+<td>Debug output</td>
+<td>Off</td>
+<td>Emit additional diagnostic messages (console). Shader dumps are
+armed separately with <strong>CTRL+D</strong> (source) and
+<strong>CTRL+A</strong> (disassembly) and written to
+<code>milkdrop2\debug\</code>.</td>
+</tr>
+<tr>
 <td>Message executable</td>
 <td><em>(empty)</em></td>
 <td>Optional external command used to generate dynamic text for message
@@ -1298,33 +1532,15 @@ slot <code>99</code>.</td>
 executable</strong>. Environment variables are expanded before
 launch.</td>
 </tr>
-<tr>
-<td>Enable remote control</td>
-<td>On</td>
-<td>Enable Milkwave-compatible named pipe control via
-<code>\\.\pipe\Milkwave_&lt;foobar2000 PID&gt;_&lt;instance ID&gt;</code>.
-Applied when the visualization instance is created.</td>
-</tr>
-<tr>
-<td>Add context menu descriptions</td>
-<td>On</td>
-<td>Enable descriptive text for context-menu commands in Default
-UI.</td>
-</tr>
-<tr>
-<td>Debug output</td>
-<td>Off</td>
-<td>Emit additional diagnostic messages (console). Shader dumps are
-armed separately with <strong>CTRL+D</strong> (source) and
-<strong>CTRL+A</strong> (disassembly) and written to
-<code>milkdrop2\debug\</code>.</td>
-</tr>
 </tbody>
 </table>
 <p>Note: The <strong>Enable remote control</strong> setting is intended
 to apply on visualization startup. If changed while the visualizer is
 already running, close and reopen the visualization window (or restart
-foobar2000).</p>
+foobar2000). The same applies to toggling the context-menu commands
+gated by <strong>Enable preset schedule editor</strong>, <strong>Enable
+preset annotations</strong>, and <strong>Enable rebindable keyboard
+shortcuts</strong>.</p>
 <h4 id="named-pipe-remote-control">Named Pipe Remote Control</h4>
 <p>When enabled, each visualization instance creates a named pipe
 endpoint:</p>
@@ -1409,6 +1625,98 @@ disabled. Reading the <code>fRating</code> value from every
 <code>.milk</code> file in a deep directory tree would be too slow, so
 recursive mode assigns a hardcoded rating of <strong>3.0</strong> to all
 presets. To use per-preset ratings, disable recursive scanning.</p>
+<h3 id="preset-annotations">Preset Annotations</h3>
+<p>Annotations are per-preset metadata — a rating, a set of flags,
+free-form notes, and the last recorded error — kept
+<strong>separately</strong> from the <code>.milk</code> files
+themselves. They are stored in a plain SQLite database,
+<code>milk2_tag.db</code>, in the milkdrop2 configuration directory, so
+external tools can read or edit them without touching the presets.</p>
+<p>The feature is controlled by <strong>Enable preset
+annotations</strong> in Advanced Preferences (off by default). When it
+is off, none of the behavior below is active.</p>
+<p>Open the manager from the right-click context menu via <strong>Edit
+Annotations...</strong> (shown only while annotations are enabled). The
+action can also be assigned a key in the rebindable hotkeys dialog
+("Open annotations"); it has no default binding.</p>
+<p><strong>Annotation fields</strong></p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rating</td>
+<td>Integer 0–5, where <strong>0 means "unset"</strong>. This is the
+annotation-store rating, distinct from the <code>.milk</code> file's own
+<code>fRating</code>.</td>
+</tr>
+<tr>
+<td>Flags</td>
+<td>Any combination of <strong>Favorite</strong> (<code>F</code>),
+<strong>Skip</strong> (<code>S</code>), <strong>Broken</strong>
+(<code>B</code>), and <strong>Error</strong> (<code>!</code>).</td>
+</tr>
+<tr>
+<td>Notes</td>
+<td>Free-form text.</td>
+</tr>
+<tr>
+<td>Error</td>
+<td>The last error text and time recorded for the preset (set
+automatically; see below).</td>
+</tr>
+</tbody>
+</table>
+<p>Flags are shown as a badge appended to the on-screen preset name,
+e.g. <code>[F]</code>, <code>[S]</code>, <code>[B]</code>, or
+<code>[!]</code>.</p>
+<p><strong>How the rating gets populated</strong></p>
+<p>The annotation rating is written in exactly one place: when you rate
+the <strong>currently playing</strong> preset with <strong>+</strong> /
+<strong>-</strong> (the same action shown by <strong>F6</strong>). That
+syncs MilkDrop's live <code>fRating</code> into the annotation store,
+rounded to 0–5.</p>
+<p>Adding a preset in the manager with <strong>Add...</strong> creates a
+placeholder row with rating <code>0</code>; the dialog has no rating
+editor and does not read the preset's existing <code>fRating</code>. To
+give an added preset a non-zero rating, play it and rate it.</p>
+<p><strong>Flags and selection</strong></p>
+<ul>
+<li><strong>Favorite</strong> — a marker for your own use (also
+toggleable during playback where a favorite command is bound).</li>
+<li><strong>Skip</strong> and <strong>Broken</strong> — presets with
+either flag are <strong>excluded</strong> from automatic and random
+selection.</li>
+<li><strong>Error</strong> — set automatically when a preset's shader
+fails to compile; this also records the error text and time. Use
+<strong>Clear Error</strong> to drop the flag and blank the stored
+error.</li>
+</ul>
+<p><strong>Manager actions</strong></p>
+<ul>
+<li><strong>Filter</strong> — type to narrow the list by path or note
+text.</li>
+<li><strong>Favorite / Skip / Broken</strong> — toggle the corresponding
+flag on the selected row.</li>
+<li><strong>Clear Error</strong> — clear the Error flag and stored error
+text on the selected row.</li>
+<li><strong>Add...</strong> — pick a preset and create a default
+annotation row for it.</li>
+<li><strong>Remove</strong> — delete the selected preset's annotation
+row.</li>
+<li><strong>Save Note</strong> — store the text from the note box on the
+selected row.</li>
+<li><strong>Prune and Compact</strong> — remove rows whose preset file
+is missing <strong>but whose parent folder still exists</strong>, then
+compact the database. (Deleting the whole folder does not prune those
+rows.)</li>
+<li><strong>Reset All</strong> — delete every annotation (ratings,
+flags, notes). This cannot be undone.</li>
+</ul>
 <h3 id="preset-directory">Preset Directory</h3>
 <p>Default location:
 <code>&lt;foobar2000 profile&gt;\milkdrop2\presets</code></p>
@@ -1617,8 +1925,8 @@ characters</strong>. Input beyond this limit is silently truncated.</li>
 sessions.</li>
 </ul>
 <h3 id="preset-scheduling">Preset Scheduling</h3>
-<p>Place a <code>preset_order.csv</code> (CSV with header row) or
-<code>playlist.txt</code> in the active preset directory to define a
+<p>Place a <code>milk2_sch.csv</code> (CSV with header row) or
+<code>milk2_sch.txt</code> in the active preset directory to define a
 custom playback order (and optional per-preset FPS caps). When present,
 the visualizer reads the file to schedule presets instead of using
 random or sequential selection. The CSV is parsed by the external
@@ -1655,6 +1963,81 @@ used.</li>
 martin - lonely goose.milk,90,1.5,60
 Stahlregen - Simple Spectrum (together).milk,45,,0
 Flexi - wolfram&#39;s rule 90 [rise of the log attack].milk,inf,0.8,30</code></pre>
+<h4 id="schedule-editor">Schedule Editor</h4>
+<p>Rather than editing <code>milk2_sch.csv</code> by hand, open the
+visual editor from the right-click context menu via <strong>Edit
+Schedule...</strong> (shown only while <strong>Enable preset schedule
+editor</strong> is on in Advanced Preferences). It reads
+<code>milk2_sch.csv</code> from the active preset directory and lists
+each row with its <strong>Preset</strong>, <strong>Duration</strong>,
+<strong>Blend</strong>, <strong>FPS</strong>, and <strong>Lock</strong>
+state. The action can also be assigned a key in the rebindable hotkeys
+dialog; it has no default binding.</p>
+<p>Editor actions:</p>
+<ul>
+<li><strong>Add...</strong> — pick a preset and append it as a new
+row.</li>
+<li><strong>Remove</strong> — delete the selected row.</li>
+<li><strong>Up / Down</strong> — reorder the selected row.</li>
+<li><strong>Duration / Blend / FPS</strong> fields + <strong>Apply to
+Row</strong> — write the entered values to the selected row. A duration
+of <code>0</code> or less falls back to <code>16</code> seconds; leaving
+<strong>Blend</strong> or <strong>FPS</strong> blank stores "unset" (use
+the default). Check <strong>Lock</strong> to store <code>inf</code>
+(that preset does not auto-advance).</li>
+<li><strong>Clear Schedule</strong> — remove all rows (in-memory; not
+written until saved).</li>
+<li><strong>Save and Apply</strong> — write <code>milk2_sch.csv</code>
+atomically, reload the schedule, and jump to the next scheduled preset.
+Nothing is written to disk until you use this.</li>
+</ul>
+<h4 id="preset-picker">Preset Picker</h4>
+<p>The <strong>Add...</strong> buttons in both the schedule editor and
+the annotation manager open a shared modal <strong>Select
+Preset</strong> dialog that lists the presets in the active
+directory:</p>
+<ul>
+<li><strong>Filter</strong> — type to narrow the list by name
+(case-insensitive substring match).</li>
+<li>Select a preset and choose <strong>OK</strong>, or double-click it,
+to confirm; <strong>Cancel</strong> dismisses without selecting.</li>
+</ul>
+<h2 id="shadertoy-presets">Shadertoy Presets</h2>
+<p>In builds compiled with Shadertoy support, <code>foo_vis_milk2</code>
+includes a Shadertoy rendering subsystem that runs GLSL shader-art
+presets alongside the MilkDrop engine. Shadertoy presets are stored in
+the JSON-based <code>.milk3</code> format.</p>
+<ul>
+<li><strong>Loading</strong>: <code>.milk3</code> files placed in the
+active preset directory appear alongside
+<code>.milk</code>/<code>.milk2</code> presets. You can also drag and
+drop <code>.milk3</code>, <code>.glsl</code>, <code>.frag</code>, or
+<code>.fs</code> files onto the visualization window to load/import
+them.</li>
+<li><strong>Automatic engine switching</strong>: the component switches
+to the Shadertoy engine when a Shadertoy preset loads, and back to the
+MilkDrop engine when a <code>.milk</code>/<code>.milk2</code> preset
+loads.</li>
+<li><strong>GLSL→HLSL transpilation</strong>: imported GLSL is
+transpiled to HLSL (rewriting Shadertoy intrinsics such as
+<code>mix()</code>→<code>lerp()</code>,
+<code>fract()</code>→<code>frac()</code>, <code>mod()</code>,
+<code>atan(y,x)</code>→<code>atan2(y,x)</code>, and
+<code>texture*</code>→<code>tex2D*</code>) and compiled with
+backwards-compatibility enabled.</li>
+<li><strong>Multi-pass graph</strong>: shared <strong>Common</strong>
+code, <strong>Buffer A–D</strong> passes with per-buffer double-buffered
+(ping-pong) FP16 feedback, and a final <strong>Image</strong> pass to
+the screen.</li>
+<li><strong>Uniforms</strong>: the standard Shadertoy uniform set is
+supported (<code>iResolution</code>, <code>iTime</code>,
+<code>iTimeDelta</code>, <code>iFrame</code>, <code>iFrameRate</code>,
+<code>iMouse</code>, <code>iDate</code>, <code>iSampleRate</code>,
+<code>iChannelTime</code>/<code>iChannelResolution</code>).</li>
+<li><strong>Audio channel</strong>: a 512×2 texture (row 0 = FFT
+spectrum, row 1 = waveform) is bound as an <code>iChannel</code> so
+imported shaders react to foobar2000 audio.</li>
+</ul>
 <h2 id="audio">Audio</h2>
 <p><code>foo_vis_milk2</code> receives audio directly from foobar2000's
 playback engine as floating-point <code>audio_sample</code> values — no
@@ -1687,11 +2070,16 @@ to float and accumulated into float waveform buffers.</li>
 <li>Final waveform values are scaled to the legacy MilkDrop amplitude
 range used by the renderer.</li>
 </ul>
-<h3 id="audio-analysis-1">Audio Analysis</h3>
+<h3 id="audio-analysis">Audio Analysis</h3>
 <ul>
 <li><strong>Waveform buffer</strong>: 576 samples per frame (480 used
 for rendering)</li>
-<li><strong>FFT</strong>: 512 frequency bins</li>
+<li><strong>FFT (beat detection)</strong>: 512 frequency bins,
+fixed</li>
+<li><strong>FFT (pixel-shader spectrum)</strong>: configurable window
+size of 512–8192 samples (default 2048), read via
+<code>GetFFT</code>/<code>get_fft</code>; see the <strong>Image Cache
+and Audio</strong> preferences</li>
 <li><strong>Frequency bands</strong>: Bass, mid, and treble with both
 immediate and attack-smoothed values</li>
 </ul>
@@ -2680,7 +3068,8 @@ the <code>WM_MILK2</code> window message for external control:</p>
 </tr>
 <tr>
 <td><code>milkdrop2\presets\</code></td>
-<td>Preset directory (<code>*.milk</code>, <code>*.milk2</code>)</td>
+<td>Preset directory (<code>*.milk</code>, <code>*.milk2</code>,
+<code>*.milk3</code>)</td>
 </tr>
 <tr>
 <td><code>*.milk</code></td>
@@ -2689,6 +3078,11 @@ the <code>WM_MILK2</code> window message for external control:</p>
 <tr>
 <td><code>*.milk2</code></td>
 <td>Double-state preset file (stored in the preset directory)</td>
+</tr>
+<tr>
+<td><code>*.milk3</code></td>
+<td>Shadertoy preset file (stored in the preset directory; Shadertoy
+builds only)</td>
 </tr>
 <tr>
 <td><code>milkdrop2\waves\</code></td>
@@ -2734,11 +3128,20 @@ the <code>WM_MILK2</code> window message for external control:</p>
 <td>Sprite/texture definitions (slots 00-99)</td>
 </tr>
 <tr>
-<td><code>preset_order.csv</code></td>
+<td><code>milkdrop2\milk2_tag.db</code></td>
+<td>Preset annotations database (when preset annotations are
+enabled)</td>
+</tr>
+<tr>
+<td><code>milkdrop2\milk2_key.db</code></td>
+<td>Rebindable keyboard shortcut overrides (hotkey-enabled builds)</td>
+</tr>
+<tr>
+<td><code>milk2_sch.csv</code></td>
 <td>Optional preset scheduling file (in preset directory)</td>
 </tr>
 <tr>
-<td><code>playlist.txt</code></td>
+<td><code>milk2_sch.txt</code></td>
 <td>Alternate file name for optional preset scheduling (still CSV with
 header)</td>
 </tr>

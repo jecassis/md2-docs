@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>foo_vis_milk2 Highlights</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <link rel="stylesheet" href="pandoc-docs.css" />
+</head>
+<body>
+<nav class="doc-nav" aria-label="Documentation navigation">
+  <a href="index.html">Home</a>
+  <a href="install.html">Install</a>
+  <a href="manual.html">Manual</a>
+  <a href="presets.html">Presets</a>
+  <a href="textures.html">Textures</a>
+  <a href="resources.html">Resources</a>
+</nav>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#foo_vis_milk2-highlights"
+id="toc-foo_vis_milk2-highlights"><code>foo_vis_milk2</code>
+Highlights</a>
+<ul>
+<li><a href="#rendering-and-graphics-modernization"
+id="toc-rendering-and-graphics-modernization">Rendering and Graphics
+Modernization</a></li>
+<li><a href="#preset-compatibility-and-automatic-shader-fixes"
+id="toc-preset-compatibility-and-automatic-shader-fixes">Preset
+Compatibility and Automatic Shader Fixes</a></li>
+<li><a href="#expression-evaluation"
+id="toc-expression-evaluation">Expression Evaluation</a></li>
+<li><a href="#audio" id="toc-audio">Audio</a></li>
+<li><a href="#shader-variables-and-accessors"
+id="toc-shader-variables-and-accessors">Shader Variables and
+Accessors</a></li>
+<li><a href="#platform-and-architecture"
+id="toc-platform-and-architecture">Platform and Architecture</a></li>
+<li><a href="#output-sharing-and-window-modes"
+id="toc-output-sharing-and-window-modes">Output Sharing and Window
+Modes</a></li>
+<li><a href="#input-and-hotkeys" id="toc-input-and-hotkeys">Input and
+Hotkeys</a></li>
+<li><a href="#presets-sprites-and-text"
+id="toc-presets-sprites-and-text">Presets, Sprites, and Text</a></li>
+<li><a href="#shadertoy-subsystem"
+id="toc-shadertoy-subsystem">Shadertoy Subsystem</a></li>
+<li><a href="#remote-control" id="toc-remote-control">Remote
+Control</a></li>
+<li><a href="#engineering-and-developer-experience"
+id="toc-engineering-and-developer-experience">Engineering and Developer
+Experience</a></li>
+<li><a href="#acknowledgements"
+id="toc-acknowledgements">Acknowledgements</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="foo_vis_milk2-highlights"><code>foo_vis_milk2</code>
+Highlights</h1>
+<p><code>foo_vis_milk2</code> is a from-the-ground-up modernization of
+Ryan Geiss' <a href="https://www.geisswerks.com/milkdrop/">MilkDrop
+2</a> open source release (version 2.25c, 5/13/13), rebuilt as a <a
+href="https://www.foobar2000.org/">foobar2000</a> visualization
+component. It carries the MilkDrop 2 preset ecosystem forward onto a
+modern DirectX 11.1 pipeline while adding features, fixes, and platform
+reach that go well beyond the original.</p>
+<p>The list below highlights the improvements over the standard MilkDrop
+2 open source release.</p>
+<h2 id="rendering-and-graphics-modernization">Rendering and Graphics
+Modernization</h2>
+<ul>
+<li>Ported the entire renderer from <strong>DirectX 9</strong> to
+<strong>DirectX 11.1</strong> (Direct3D 11.1, DXGI 1.6, Direct2D 1.1,
+DirectWrite 1.1).</li>
+<li><strong>Shader Model 4.0/5.0</strong> shader compilation selected
+automatically from the GPU feature level.</li>
+<li>Text layout and rendering moved from D3DX9/GDI to
+<strong>DirectWrite + Direct2D</strong> — hardware-accelerated,
+anti-aliased, and full Unicode.
+<ul>
+<li>Immediate-mode text queuing pipeline replacing the legacy
+retained-mode text manager.</li>
+</ul></li>
+<li><strong>DXGI 1.6</strong> integration: hybrid graphics (integrated +
+discrete GPU) selection, high-DPI awareness, and multi-monitor
+enumeration with fullscreen spanning.</li>
+<li><strong>HDR output</strong> — an opt-in FP16
+(<code>R16G16B16A16_FLOAT</code>) presentation path with HDR10 display
+detection and swap chain color-space negotiation; a final pass
+linearizes the composited frame — MilkDrop output and overlaid text
+alike — and encodes it for the display as either <strong>scRGB</strong>
+linear or <strong>HDR10</strong> (Rec.2020 + ST.2084 PQ,
+<code>R10G10B10A2_UNORM</code>), so highlights above SDR white bloom
+brighter.</li>
+<li>Optional <strong>shader bytecode cache</strong> for faster preset
+loading on subsequent runs, with clear-on-exit control.</li>
+<li><strong>Device-lost recovery</strong> with correct DPI/scaling
+restoration.</li>
+<li>Retired the legacy DirectX SDK, the DirectX End-User Runtimes, and
+all <code>D3DX</code> dependencies (replaced with <a
+href="https://github.com/Microsoft/DirectXTK">DirectXTK</a>).</li>
+</ul>
+<h2 id="preset-compatibility-and-automatic-shader-fixes">Preset
+Compatibility and Automatic Shader Fixes</h2>
+<ul>
+<li>Compatible with the traditional <strong>MilkDrop 2
+<code>.milk</code> preset ecosystem</strong> (Cream of the Crop,
+original packs, BeatDrop collection, etc.), and additionally accepts the
+MilkDrop 3 <code>.milk2</code> format with all its features and
+additional sprite blend modes.</li>
+<li>Automatic <strong>DX9→DX11 shader fixes</strong> applied on load so
+older presets work without user modifications:
+<ul>
+<li>IEEE 754 safe intrinsics for <code>normalize(0)</code>,
+<code>sqrt(negative)</code>, <code>log(x&lt;=0)</code>,
+<code>tan()</code> poles, <code>pow(negative, frac)</code>,
+<code>asin()</code>/<code>acos()</code> out of range,
+<code>atan2(0,0)</code>, and division by zero — preventing NaN
+propagation through the feedback loop.</li>
+<li>HLSL language fixes: bool-to-int l-value casts, implicit
+double-to-float narrowing, self-shadowing variables, user variables
+shadowing HLSL built-ins, matrix multiplication order, and macro
+collision auto-<code>#undef</code>.</li>
+</ul></li>
+<li><strong>Backwards-compatibility shader flag</strong> plus Shader
+Model 4.0 profile promotion so legacy DirectX 9-era HLSL syntax is
+accepted.</li>
+<li>Toggles for <strong>"Fix legacy shaders"</strong> and <strong>"Treat
+shader compile warnings as errors"</strong> for preset development and
+debugging.</li>
+<li>One-shot <strong>shader source and disassembly dumps</strong> for
+authoring and troubleshooting.</li>
+</ul>
+<h2 id="expression-evaluation">Expression Evaluation</h2>
+<ul>
+<li>Uses <strong><a
+href="https://github.com/projectM-visualizer/projectm-eval">projectM
+EEL</a></strong> as the default expression evaluator.</li>
+<li>Original <strong>NS-EEL2</strong> kept as a build-time-only
+alternative (not linked in shipping builds).</li>
+</ul>
+<h2 id="audio">Audio</h2>
+<ul>
+<li>Consumes <strong>floating-point</strong> audio directly from
+foobar2000's playback pipeline instead of Winamp's 8-bit unsigned PCM
+(single-precision <code>float</code> on 32-bit builds, double-precision
+<code>double</code> on 64-bit builds).</li>
+<li><strong>Configurable FFT size</strong> for a high-resolution
+<code>sampler_fft</code> spectrum.</li>
+<li>Canonical <strong><code>GetFFT()</code> /
+<code>GetWave()</code></strong> shader accessors — plus <strong>FFT
+peak</strong> (<code>GetFFTPeak()</code>, <code>GetFFTPeakHz()</code>)
+and <strong>per-channel waveform</strong> (<code>GetWaveLeft()</code>,
+<code>GetWaveRight()</code>) — with snake_case aliases for
+audio-reactive shaders.</li>
+<li><strong>Smoothed</strong>
+<code>bass</code>/<code>mid</code>/<code>treble</code>/<code>volume</code>
+bands exposed to shaders.</li>
+</ul>
+<h2 id="shader-variables-and-accessors">Shader Variables and
+Accessors</h2>
+<ul>
+<li>Doubled the per-frame <strong><code>q</code> variable</strong> bank
+from <strong><code>q1</code>–<code>q32</code></strong> to
+<strong><code>q1</code>–<code>q64</code></strong> (new
+<code>_qi</code>–<code>_qp</code> uniform registers).</li>
+<li><strong>Mouse</strong> input in shaders — position
+(<code>mouse</code>, <code>mouse_x</code>, <code>mouse_y</code>), hold,
+and click.</li>
+<li><strong>System date/time</strong> uniforms — <code>year</code>,
+<code>month</code>, <code>day</code>, <code>weekday</code>,
+<code>hour</code>, <code>minute</code>, <code>second</code>, and total
+seconds.</li>
+<li><strong>HSV color-shift</strong> controls
+(<code>colshift_hue</code>/<code>_saturation</code>/<code>_brightness</code>)
+with a built-in <code>shiftHSV()</code> helper.</li>
+<li>Visualization <strong>intensity/shift/version</strong> and
+<strong>gamma/echo</strong> constants.</li>
+<li>Broad <strong>compatibility aliases</strong> matching MilkDrop 3,
+BeatDrop, Milkwave, and MDropDX12 (e.g.
+<code>sysTime</code>/<code>sysDate</code>, <code>get_fft*</code>,
+<code>texture2D()</code>, <code>SAMPLER2D</code>,
+<code>texCUBE()</code>).</li>
+</ul>
+<h2 id="platform-and-architecture">Platform and Architecture</h2>
+<ul>
+<li>Native builds for <strong>x86 (Win32), x64, ARM64, and
+ARM64EC</strong>.</li>
+<li>Ships as a <strong>foobar2000 component</strong> integrated into the
+<strong>Default UI</strong> and <strong>Columns UI</strong>.</li>
+<li>Configuration lives in <strong>foobar2000 preferences</strong>
+(basic + advanced pages) instead of <code>.ini</code> files.</li>
+<li><strong>Linux support via Wine/Proton</strong> (e.g., SteamOS): an
+exception firewall around the window procedure and render loop degrades
+gracefully to a skipped frame instead of crashing, broader device-lost
+recovery, and a Direct2D back-buffer interoperable fallback for
+translation layers such as DXVK and vkd3d.</li>
+<li>Requires only Windows 10+ with a DirectX 11.1 GPU; no external
+runtimes.</li>
+</ul>
+<h2 id="output-sharing-and-window-modes">Output Sharing and Window
+Modes</h2>
+<ul>
+<li><strong>Robust borderless fullscreen</strong> — a from-scratch,
+borderless-window fullscreen path (deliberately <em>not</em> the Default
+UI <code>toggle_fullscreen()</code> helper, which tears down and
+recreates the instance) engineered for the most predictable, thorough
+behavior across foobar2000's hosting models.
+<ul>
+<li>Works uniformly across <strong>Default UI elements, Columns UI
+panels, and Popup dialog</strong> hosts, class-detecting each host
+("Embedded Window Host" vs. "Popup Window Host") and fullscreening only
+the paint window — exactly as games do — so the surrounding layout is
+left intact.</li>
+<li><strong>Borderless</strong> (no exclusive mode) so it never seizes
+the refresh rate, cooperates with the Desktop Window Manager, and keeps
+<strong>Alt+Tab / Task View / move-to-monitor</strong> working.</li>
+<li><strong>State-preserving</strong> across the transition: window
+placement, styles, owner, and live render state are captured on entry
+and restored on exit back to the originating box, adapting to any layout
+resize that happened meanwhile.</li>
+<li><strong>Popup decoupling</strong> — reparents and restyles the popup
+host so the fullscreen window becomes independent of the main window and
+appears correctly in the Task Switcher and Task View.</li>
+<li><strong>Proper identity</strong> — installs the component's
+<strong>custom window icon</strong> on the fullscreen window instead of
+showing a blank/system icon.</li>
+<li><strong>Topmost arbitration</strong> — temporarily clears the
+foobar2000 "Always on top" state (which otherwise fights the Z-order)
+and restores it on exit.</li>
+<li><strong>Display kept awake</strong> via
+<code>PowerCreateRequest()</code> (system + display power request) and
+<strong>screensaver suppressed</strong> while fullscreen, rescinded on
+exit.</li>
+<li><strong>Auto-hiding cursor</strong> inside the fullscreen client
+area (revealed for context-menu interaction), and transparency
+automatically disabled on entry and re-established on exit.</li>
+<li><strong>Per-monitor</strong> by default (nearest display) with an
+option to <strong>span the entire virtual screen</strong>; adapts to
+resolution and DPI/scaling changes; supports multiple simultaneous
+fullscreen instances.</li>
+</ul></li>
+<li><strong>Spout output</strong> — shares the live visualization as a
+GPU texture over <a href="https://spout.zeal.co/">Spout</a> (zero-copy
+DirectX 11 texture sharing) for OBS and other Spout-aware apps.</li>
+<li><strong>Per-pixel transparency through DirectComposition</strong> —
+a premultiplied-alpha swap chain bound to a composition visual for true
+per-pixel window transparency; capability-probed, with a clean fallback
+on hosts without DirectComposition (e.g., Wine/Proton).</li>
+<li><strong>Desktop watermark mode</strong> — a borderless,
+click-through overlay with context-menu toggles to <strong>fill the
+screen</strong> and sit <strong>below other windows</strong> as a
+passive desktop watermark.</li>
+</ul>
+<h2 id="input-and-hotkeys">Input and Hotkeys</h2>
+<ul>
+<li><strong>Rebindable keyboard shortcuts</strong> — a hotkey editor
+with per-action overrides (persisted to the SQLite store
+<code>milk2_key.db</code>), layered over the full built-in MilkDrop key
+map.</li>
+<li><strong>Touch and pen gestures</strong> — pan to raise/lower the
+preset rating, twist to toggle favorite, two-finger tap to toggle the
+FPS display, and press-and-tap to step to the previous/next preset.</li>
+<li><strong>Mouse control</strong> — wheel to change presets,
+double-click for fullscreen, and <em>CTRL+Left-Click</em> for a
+screenshot.</li>
+<li><strong>Context-aware right-click menu</strong> — entries surface
+only when their feature is enabled (preset schedule, annotations,
+keybindings), reflect live state with check marks (playlist, album art,
+help, transparency), and gray out actions that are unavailable in the
+current mode (dialog commands while another dialog is open,
+fullscreen-restricted items), with optional inline command
+descriptions.</li>
+</ul>
+<h2 id="presets-sprites-and-text">Presets, Sprites, and Text</h2>
+<ul>
+<li>Preset <strong>load dialog</strong>,
+<strong>random/sequential</strong> ordering, <strong>64-deep
+history</strong>, <strong>preset lock</strong>, and <strong>per-preset
+ratings</strong> (rating-weighted random selection).</li>
+<li><strong>Mashup</strong> mode — combine warp, comp, and base from
+three different presets live.</li>
+<li><strong>18 transition blend patterns</strong> (fade,
+directional/checkerboard wipe, plasma, radial, clock, spiral, rhombus,
+curtain, bubble, and more) plus beat-driven hard cuts.</li>
+<li><strong>Preset schedule</strong> and <strong>preset picker</strong>
+dialogs.</li>
+<li><strong>Preset annotations</strong> with a dedicated annotator
+dialog (persisted to the SQLite store <code>milk2_tag.db</code>).</li>
+<li><strong>Recursive subdirectory</strong> preset scanning;
+configurable preset directory with <code>%fb2k_profile_path%</code> and
+environment-variable expansion.</li>
+<li><strong>Sprites</strong> (image overlays with blend modes),
+<strong>custom messages</strong>, <strong>song-title
+animations</strong>, and drag-and-drop of
+<code>.milk</code>/<code>.milk2</code> presets,
+<code>.wave</code>/<code>.shape</code> definitions, and image files as
+sprites (PNG, JPEG, DDS, BMP, TGA, TIFF, WebP, GIF, AVIF).</li>
+<li>Album-art <strong>cover sprite</strong> driven by foobar2000
+metadata and refreshed via remote signal.</li>
+<li><strong>Screenshot capture</strong> to PNG (through <em>Print
+Screen</em> / <em>CTRL+F12</em> / <em>CTRL+Left Click</em> / remote
+command).</li>
+<li><strong>Font picker with live preview</strong> — the font-selection
+combo boxes render each face in its own typeface.</li>
+</ul>
+<h2 id="shadertoy-subsystem">Shadertoy Subsystem</h2>
+<ul>
+<li>Built-in <strong>Shadertoy rendering subsystem</strong> that runs
+GLSL shader-art presets alongside the MilkDrop engine, saved as the
+JSON-based <code>.milk3</code> format — extending the component beyond
+the MilkDrop preset formats.</li>
+<li><strong>GLSL→HLSL transpiler</strong> — a pure text transform that
+rewrites Shadertoy intrinsics (<code>mix()</code>→<code>lerp()</code>,
+<code>fract()</code>→<code>frac()</code>,
+<code>mod()</code>→<code>glsl_mod()</code> (floor-based modulo),
+<code>atan(y,x)</code>→<code>atan2(y,x)</code>,
+<code>texture*</code>→<code>tex2D*</code>), guards reserved words,
+expands vector-constructor splats, and corrects <strong>matrix-multiply
+operand order</strong> for HLSL row-major semantics; compiled with
+<code>D3DCOMPILE_ENABLE_BACKWARDS_COMPATIBILITY</code>.</li>
+<li><strong>Multi-pass pass graph</strong>: shared
+<strong>Common</strong> code, <strong>Buffer A–D</strong> with
+per-buffer double-buffered (ping-pong) feedback in FP16
+(<code>R16G16B16A16_FLOAT</code>), and a final <strong>Image</strong>
+pass to the screen.</li>
+<li>Standard Shadertoy uniform set support (<code>iResolution</code>,
+<code>iTime</code>, <code>iTimeDelta</code>, <code>iFrame</code>,
+<code>iFrameRate</code>, <code>iMouse</code>, <code>iDate</code>,
+<code>iSampleRate</code>,
+<code>iChannelTime</code>/<code>iChannelResolution</code>).</li>
+<li><strong>Audio channel</strong> — a 512×2 texture (row 0 = FFT
+spectrum with decaying-peak normalization, row 1 = waveform) bound as an
+<code>iChannel</code>, so imported shaders react to foobar2000
+audio.</li>
+<li><strong>Load and import paths</strong>: <code>.milk3</code> from the
+preset directory plus <strong>drag-and-drop</strong> of
+<code>.milk3</code> / <code>.glsl</code> / <code>.frag</code> /
+<code>.fs</code> files onto the visualization; the engine switches to
+Shadertoy automatically when a Shadertoy preset loads and back to
+MilkDrop when a <code>.milk</code>/<code>.milk2</code> preset
+loads.</li>
+</ul>
+<h2 id="remote-control">Remote Control</h2>
+<ul>
+<li><strong>Milkwave-compatible named-pipe endpoint</strong> per
+visualization instance:
+<code>\\.\pipe\Milkwave_&lt;foobar2000 PID&gt;_&lt;instance ID&gt;</code>,
+enabling PID-based discovery and duplex control with no hidden
+windows.</li>
+<li>Incoming commands include preset next/previous, screenshot capture,
+fullscreen toggle, cover refresh, clear texts/sprites, custom message
+injection, text/virtual-key input, preset lock/unlock, and a
+<code>STATE</code> broadcast (<code>PRESET=...</code>,
+<code>SETTINGS=...</code>, <code>PROFILE=...</code>).</li>
+<li><strong>Standalone Remote application</strong> (adapted Milkwave
+Remote and upgraded to .NET 10) to drive the component over the pipe;
+because the endpoint is Milkwave-compatible, the original Milkwave
+Remote may also work.</li>
+</ul>
+<h2 id="engineering-and-developer-experience">Engineering and Developer
+Experience</h2>
+<ul>
+<li><code>vis_milk2</code> modernized to <strong>C++20</strong>; builds
+clean under <strong><code>/W4 /WX</code></strong> with no
+exclusions.</li>
+<li>Buildable with the <strong>AddressSanitizer</strong> (on Win32, x64,
+and ARM64) plus profile and fuzzer configurations.</li>
+<li>All string/memory operations migrated to <strong>secure CRT</strong>
+variants; deprecated/insecure functions rewritten and unused
+functionality removed.</li>
+<li>Several hand-rolled containers/utilities replaced with
+<strong>STL</strong> equivalents.</li>
+<li><strong>PCH + multiprocessor</strong> compilation for fast builds;
+external libraries (foobar2000 SDK, Columns UI SDK, NS-EEL2, projectM
+EEL, DirectXTK, CSV parser, JSON, SQLite, Spout) refactored into their
+own Visual Studio projects, with an <strong>automated setup
+script</strong> and patches that fetch, integrate, and wire each
+dependency into the solution.</li>
+<li><strong>CI pipeline</strong> (GitHub Actions), a minimal
+<strong>unit test</strong> with API service mocks, and enforced
+formatting (ClangFormat), consistent line endings, and file
+encodings.</li>
+<li>Latest dependency versions across the board (foobar2000 SDK, Windows
+11 SDK, MSVC toolset, projectM-eval, NS-EEL2, CSV and JSON parsers,
+SQLite, Spout).</li>
+<li>Consolidated, maintained <strong>documentation set</strong>
+(architecture, manual, presets, textures, resources, building,
+testing).</li>
+</ul>
+<!--## Under Active Development
+
+- **Configurable HDR paper-white** — exposing the HDR tone-map paper-white/brightness level as a user preference (currently a fixed 200-nit constant).-->
+
+<h2 id="acknowledgements">Acknowledgements</h2>
+<p>Thank you to everyone in the <a
+href="https://hydrogenaudio.org/index.php/board,33.0.html">HydrogenAudio
+forums</a> who use and report issues. The component would not be
+anywhere near this quality without our interactions.</p>
+<p>Also big appreciation to the broader MilkDrop community:</p>
+<ul>
+<li>Ryan Geiss for <a
+href="https://www.geisswerks.com/milkdrop/">MilkDrop 2</a></li>
+<li>Kai Blaschke and others for <a
+href="https://github.com/projectM-visualizer/projectm-eval">projectM-eval</a></li>
+<li>Maxim Volskiy and Incubo_ for <a
+href="https://github.com/OfficialIncubo/BeatDrop-Music-Visualizer">BeatDrop</a></li>
+<li>IkeC for <a
+href="https://github.com/IkeC/Milkwave">Milkwave</a></li>
+<li>Shein for <a
+href="https://github.com/shanevbg/MDropDX12">MDropDX12</a></li>
+<li>All the preset authors</li>
+</ul>
+<footer class="doc-footer">
+  <a href="index.html">Return to Home</a>
+</footer>
+</body>
+</html>

@@ -159,14 +159,17 @@ foobar2000 profile directory:</p>
     presets\              — Preset collections
       *.milk              — MilkDrop 1 or MilkDrop 2 preset files
       *.milk2             — MilkDrop 3 double preset files
-      preset_order.csv    — Optional preset scheduling (CSV with header)
-      playlist.txt        — Alternate optional preset scheduling file name (still CSV with header)
+      *.milk3             — Shadertoy presets
+      milk2_sch.csv       — Optional preset scheduling (CSV with header)
+      milk2_sch.txt       — Alternate optional preset scheduling file name (still CSV with header)
     textures\             — Texture files referenced by presets
     cache\                — Compiled shader bytecode cache (created on demand)
     debug\                — Shader source dumps (HLSL, created on demand)
     screenshots\          — Screenshot output directory (created on demand)
     milk2_msg.ini         — Custom message definitions (slots 00-99)
-    milk2_img.ini         — Sprite/texture definitions (slots 00-99)</code></pre>
+    milk2_img.ini         — Sprite/texture definitions (slots 00-99)
+    milk2_tag.db          — Preset annotations (when annotations are enabled)
+    milk2_key.db          — Rebindable keyboard shortcut overrides (when hotkeys are enabled)</code></pre>
 <h2 id="configuration">Configuration</h2>
 <p><code>foo_vis_milk2</code> stores all configuration in foobar2000's
 preferences system. Open <strong>File &gt; Preferences &gt;

@@ -174,6 +174,8 @@ Macros</a></li>
 id="toc-texture-helper-macros">Texture Helper Macros</a></li>
 <li><a href="#audio-texture-macros" id="toc-audio-texture-macros">Audio
 Texture Macros</a></li>
+<li><a href="#color-helpers" id="toc-color-helpers">Color
+Helpers</a></li>
 <li><a href="#safe-intrinsic-wrappers"
 id="toc-safe-intrinsic-wrappers">Safe Intrinsic Wrappers</a></li>
 <li><a href="#texture-lookup-aliases"
@@ -253,7 +255,7 @@ Comp Pass ──&gt; Backbuffer   Reads VS[1] + blur textures, applies comp shad
 <li><strong>VS[0] and VS[1] ping-pong</strong> each frame. After comp
 writes to backbuffer, VS[1] becomes VS[0] next frame.</li>
 <li><strong>Warp mesh</strong>: GridX × GridY vertices (default 48 × 36,
-configurable 32–192).</li>
+configurable 8–192).</li>
 <li><strong>Composite mesh</strong>: Fixed 32 × 24 grid.</li>
 </ul>
 <hr />
@@ -572,7 +574,11 @@ _c13    = (.x = blur2_min, .y = blur2_max, .z = blur3_min, .w = blur3_max)</code
 <p>Additional constants for <code>foo_vis_milk2</code>:</p>
 <pre><code>_c14    = mouse (.xy = position, .z = button hold, .w = mouse click)
 _c15    = (.x = hour, .y = minute, .z = second, .w = total seconds)
-_c16    = (.x = year, .y = month, .z = day, .w = weekday 1-7)</code></pre>
+_c16    = (.x = year, .y = month, .z = day, .w = weekday 1-7)
+_c17    = (.x = bass_smooth, .y = mid_smooth, .z = treb_smooth, .w = vol_smooth)
+_c18    = (.x = vis_intensity, .y = vis_shift, .z = vis_version, .w = unused)
+_c19    = (.x = colshift_hue, .y = colshift_saturation, .z = colshift_brightness, .w = unused)
+_c20    = (.x = gamma_adj, .y = echo_alpha_param, .z = echo_inv_zoom, .w = echo_orient_param)</code></pre>
 <h3 id="random-values">Random Values</h3>
 <pre><code>rand_frame    float4 random values updated each frame
 rand_preset   float4 random values set once at preset load</code></pre>
@@ -695,6 +701,26 @@ rot_rand1–rot_rand4  random: re-randomized every frame</code></pre>
 <td><code>_c16.xyzw</code></td>
 </tr>
 <tr>
+<td><code>bass_smooth</code> / <code>mid_smooth</code> /
+<code>treb_smooth</code> / <code>vol_smooth</code></td>
+<td><code>_c17.xyzw</code> (slow-smoothed audio levels)</td>
+</tr>
+<tr>
+<td><code>vis_intensity</code> / <code>vis_shift</code> /
+<code>vis_version</code></td>
+<td><code>_c18.xyz</code></td>
+</tr>
+<tr>
+<td><code>colshift_hue</code> / <code>colshift_saturation</code> /
+<code>colshift_brightness</code></td>
+<td><code>_c19.xyz</code></td>
+</tr>
+<tr>
+<td><code>gamma_adj</code> / <code>echo_alpha_param</code> /
+<code>echo_inv_zoom</code> / <code>echo_orient_param</code></td>
+<td><code>_c20.xyzw</code> (per-frame gamma and video-echo state)</td>
+</tr>
+<tr>
 <td><code>lum(x)</code></td>
 <td><code>dot(x, float3(0.32, 0.49, 0.29))</code></td>
 </tr>
@@ -707,17 +733,33 @@ GetBlur1(uv)        tex2D(sampler_blur1, uv).xyz * scale + bias
 GetBlur2(uv)        tex2D(sampler_blur2, uv).xyz * scale + bias
 GetBlur3(uv)        tex2D(sampler_blur3, uv).xyz * scale + bias</code></pre>
 <h3 id="audio-texture-macros">Audio Texture Macros</h3>
-<pre class="hlsl"><code>get_fft(p)          FFT magnitude at normalized position p ∈ [0,1]
-get_fft_peak(p)     FFT peak-hold at normalized position p
-get_fft_hz(hz)      FFT magnitude at frequency in Hz (0–22050)
-get_fft_peak_hz(hz) FFT peak at frequency in Hz
-get_wave(p)         Waveform sample (average of L+R) at position p
-get_wave_left(p)    Left channel waveform at position p
-get_wave_right(p)   Right channel waveform at position p</code></pre>
-<p>Case-insensitive aliases are also defined: <code>GetFFT</code>,
-<code>GetFFTPeak</code>, <code>GetFFTHz</code>,
-<code>GetFFTPeakHz</code>, <code>GetWave</code>,
-<code>GetWaveLeft</code>, <code>GetWaveRight</code>.</p>
+<pre class="hlsl"><code>GetFFT(p)           FFT magnitude at normalized position p ∈ [0,1]
+GetFFTPeak(p)       FFT peak-hold at normalized position p
+GetFFTHz(hz)        FFT magnitude at frequency in Hz (0–22050)
+GetFFTPeakHz(hz)    FFT peak at frequency in Hz
+GetWave(p)          Waveform sample (average of L+R) at position p
+GetWaveLeft(p)      Left channel waveform at position p
+GetWaveRight(p)     Right channel waveform at position p</code></pre>
+<p>Case-insensitive snake_case aliases are also defined:
+<code>get_fft</code>, <code>get_fft_peak</code>,
+<code>get_fft_hz</code>, <code>get_fft_peak_hz</code>,
+<code>get_wave</code>, <code>get_wave_left</code>,
+<code>get_wave_right</code>.</p>
+<p>The <code>sampler_fft</code> spectrum is produced by a dedicated
+high-resolution FFT whose window size is configurable (Preferences &gt;
+<strong>Image Cache and Audio</strong> &gt; <strong>FFT size</strong>,
+default <code>2048</code> samples; clamped to a power of two in
+<code>[512, 8192]</code>). A larger window yields finer frequency
+resolution for <code>get_fft*</code>. The legacy 576-sample analysis FFT
+is still used for beat detection
+(<code>bass</code>/<code>mid</code>/<code>treb</code>), so changing the
+FFT size does not alter beat reactivity. Because <code>get_fft*</code>
+index the texture by normalized position or by Hz, presets are
+unaffected by the configured resolution.</p>
+<h3 id="color-helpers">Color Helpers</h3>
+<pre class="hlsl"><code>shiftHSV(rgb)       Shifts an RGB color in HSV space by colshift_hue,
+                    colshift_saturation, and colshift_brightness; returns the
+                    input unchanged when all three are 0.</code></pre>
 <h3 id="safe-intrinsic-wrappers">Safe Intrinsic Wrappers</h3>
 <p><code>foo_vis_milk2</code> automatically rewrites shader intrinsic
 calls to use safe wrappers that prevent NaN/Infinity propagation under
@@ -834,8 +876,8 @@ goose.milk</em></h3>
 <h3 id="martin---massif-central--x-x-x-y-y-z-z-milk"><em>martin - Massif
 Central -x-x-x-y-y-z-z-.milk</em></h3>
 <p>Restore missing wave:</p>
-<div class="sourceCode" id="cb19"><pre
-class="sourceCode ini"><code class="sourceCode ini"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="dt">nWaveMode</span><span class="ot">=</span><span class="dv">1</span></span></code></pre></div>
+<div class="sourceCode" id="cb20"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="dt">nWaveMode</span><span class="ot">=</span><span class="dv">1</span></span></code></pre></div>
 <h3 id="milkdrop2077-vs-martin---infinity-2milk"><em>MilkDrop2077 vs
 martin - infinity 2.milk</em></h3>
 <p>Looks very dark. Uses aggressive <code>fDecay=0.5</code> where the
