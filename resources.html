@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="generator" content="pandoc" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>foo_vis_milk2 Resources Guide</title>
+  <title>foo_vis_milk2 Resources</title>
   <style>
     /* Default styles provided by pandoc.
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -29,6 +29,7 @@
 <body>
 <nav class="doc-nav" aria-label="Documentation navigation">
   <a href="index.html">Home</a>
+  <a href="highlights.html">Highlights</a>
   <a href="install.html">Install</a>
   <a href="manual.html">Manual</a>
   <a href="presets.html">Presets</a>
@@ -46,6 +47,7 @@ Presets</a>
 <ul>
 <li><a href="#projectm" id="toc-projectm">projectM</a></li>
 <li><a href="#milkdrop-3" id="toc-milkdrop-3">MilkDrop 3</a></li>
+<li><a href="#shadertoy" id="toc-shadertoy">Shadertoy</a></li>
 <li><a href="#beatdrop" id="toc-beatdrop">BeatDrop</a></li>
 <li><a href="#community" id="toc-community">Community</a></li>
 </ul></li>
@@ -61,6 +63,15 @@ response</a></li>
 <li><a href="#presets-not-working-correctly"
 id="toc-presets-not-working-correctly">Presets not working
 correctly</a></li>
+<li><a href="#hdr-looks-too-bright-or-different-from-sdr"
+id="toc-hdr-looks-too-bright-or-different-from-sdr">HDR looks too bright
+or different from SDR</a></li>
+<li><a href="#keyboard-shortcuts-stop-working-on-a-shadertoy-preset"
+id="toc-keyboard-shortcuts-stop-working-on-a-shadertoy-preset">Keyboard
+shortcuts stop working on a Shadertoy preset</a></li>
+<li><a href="#memory-drops-while-a-panel-is-hidden"
+id="toc-memory-drops-while-a-panel-is-hidden">Memory drops while a panel
+is hidden</a></li>
 <li><a href="#visualizer-wont-start"
 id="toc-visualizer-wont-start">Visualizer won't start</a></li>
 <li><a href="#presets-not-showing-up"
@@ -71,8 +82,10 @@ id="toc-presets-not-showing-up">Presets not showing up</a></li>
 </nav>
 <h1 id="foo_vis_milk2-resources"><code>foo_vis_milk2</code>
 Resources</h1>
-<p><code>foo_vis_milk2</code> uses <code>.milk</code> preset files and
-texture images to generate visuals.</p>
+<p><code>foo_vis_milk2</code> accepts MilkDrop <code>.milk</code>
+presets, MilkDrop 3 <code>.milk2</code> double presets, and, in
+Shadertoy-enabled builds, <code>.milk3</code> presets. Keep accompanying
+texture images with your library.</p>
 <h2 id="getting-presets">Getting Presets</h2>
 <h3 id="projectm">projectM</h3>
 <p>The <a
@@ -87,6 +100,17 @@ preset packs</a></li>
 <p>The <a href="https://github.com/milkdrop2077/MilkDrop3">MilkDrop
 3</a> project includes presets and is another source of MilkDrop
 content.</p>
+<h3 id="shadertoy">Shadertoy</h3>
+<p>Shadertoy-enabled builds can import a single <code>.glsl</code>,
+<code>.frag</code>, or <code>.fs</code> file by drag and drop, or load
+the component's JSON-based <code>.milk3</code> format from the preset
+directory. Multi-pass shaders may also need channel bindings and
+external textures; a standalone GLSL file is not a complete multi-pass
+preset package.</p>
+<p>See the <a href="manual.html#shadertoy-presets">Shadertoy format
+reference</a> for buffers, audio, keyboard, volume textures, cubemaps,
+and sampler options. Check the author's license before copying or
+redistributing shader code or assets.</p>
 <h3 id="beatdrop">BeatDrop</h3>
 <p>Likewise, the <a
 href="https://github.com/OfficialIncubo/BeatDrop-Music-Visualizer">BeatDrop</a>
@@ -128,11 +152,48 @@ pipeline — no audio routing is needed.</li>
 <h3 id="presets-not-working-correctly">Presets not working
 correctly</h3>
 <ul>
-<li>Some older presets may use expression syntax that is not accepted by
-the active evaluator. Check preset equation sections and update
-deprecated constructs if compilation fails.</li>
-<li>Shader Model 4.0 minimum may cause some very old presets to render
-differently.</li>
+<li>Check reported equation compilation errors and confirm which
+evaluator the build uses before changing preset code.</li>
+<li>Shipping builds use NS-EEL2 with EEL1 compatibility, so legacy
+<code>assign</code>, <code>if</code>, <code>equal</code>,
+<code>above</code>, and <code>below</code> constructs do not inherently
+need conversion. Alternative projectM EEL builds may differ.</li>
+<li>DX9-to-DX11 shader differences can affect older presets. Keep
+<strong>Fix legacy shaders</strong> enabled for normal use.</li>
+<li>Missing textures produce diagnostics while the remaining shader
+resources continue to bind. Install the collection's accompanying
+images.</li>
+<li>See the <a href="presets.html">Preset Debugging Guide</a> for
+equation, shader, audio, and color troubleshooting.</li>
+</ul>
+<h3 id="hdr-looks-too-bright-or-different-from-sdr">HDR looks too bright
+or different from SDR</h3>
+<ul>
+<li>Check Windows' per-display <strong>SDR content brightness</strong>
+setting: HDR output follows it by default, with a 200-nit fallback when
+unavailable. Set <strong>HDR paper white</strong> in Advanced
+Preferences to a fixed 80–480 nits to override it.</li>
+<li>Bright highlights are soft-compressed toward the display peak, so
+HDR is not expected to look identical to SDR.</li>
+<li>Compare with <strong>Enable HDR output</strong> off to separate
+presentation differences from preset rendering issues.</li>
+</ul>
+<h3 id="keyboard-shortcuts-stop-working-on-a-shadertoy-preset">Keyboard
+shortcuts stop working on a Shadertoy preset</h3>
+<ul>
+<li>A preset using the keyboard channel receives ordinary keys instead
+of MilkDrop's normal shortcuts.</li>
+<li>Press <strong>ALT+S</strong> to return keys to MilkDrop.
+<strong>ESC</strong>, function keys, and Ctrl combinations remain
+available.</li>
+</ul>
+<h3 id="memory-drops-while-a-panel-is-hidden">Memory drops while a panel
+is hidden</h3>
+<ul>
+<li>With <strong>Optimize memory</strong> enabled, graphics resources
+are released once a (non-fullscreen) panel has been hidden for 7.5
+seconds and recreated when it is shown again or a queued command needs
+them. This is expected, not a component unload.</li>
 </ul>
 <h3 id="visualizer-wont-start">Visualizer won't start</h3>
 <ul>
@@ -143,10 +204,16 @@ for error messages.</li>
 </ul>
 <h3 id="presets-not-showing-up">Presets not showing up</h3>
 <ul>
-<li>Presets must be <code>.milk</code> or <code>.milk2</code> files
-placed inside <code>milkdrop2\presets\</code> or a subdirectory.</li>
-<li>Press <strong>F8</strong> to jump to the preset directory and verify
-the path.</li>
+<li>Place <code>.milk</code>, <code>.milk2</code>, or supported
+<code>.milk3</code> files inside the configured preset directory
+(<code>milkdrop2\presets\</code> by default).</li>
+<li>Press <strong>L</strong> to browse into subfolders, or enable
+<strong>Enable recursive presets</strong> to include them in automatic
+selection.</li>
+<li>Press <strong>F8</strong> to open the preset directory prompt and
+verify the path.</li>
+<li>Each panel remembers its own browsed directory. Check the affected
+panel rather than assuming all panels use the same folder.</li>
 </ul>
 <!--## Adding Presets
 
@@ -169,29 +236,7 @@ The component creates these directories automatically if they don't exist.
 
 ## EEL1 Compatibility Note
 
-`foo_vis_milk2` does **not** support EEL1 compatibility mode. Presets using deprecated EEL1 syntax must be updated to EEL2 syntax. Known functions requiring conversion:
-
-| EEL1 Function    | EEL2 Equivalent                |
-| ---------------- | ------------------------------ |
-| `assign(x, y)`   | `x = y`                        |
-| `if(cond, a, b)` | `cond ? a : b`                 |
-| `equal(a, b)`    | `a == b`                       |
-| `above(a, b)`    | `a > b`                        |
-| `below(a, b)`    | `a < b`                        |
-| `bnot(x)`        | `!x`                           |
-| `band(a, b)`     | `a && b`                       |
-| `bor(a, b)`      | `a \|\| b`                     |
-| `sigmoid(x, y)`  | Use equivalent math expression |
-
-Example conversion:
-
-```c
-// EEL1 (will not compile):
-per_frame_22=vx2 = if(above(x2,0),vx2,abs(vx2)*0.5);
-
-// EEL2 (correct):
-per_frame_22=vx2 = x2 > 0 ? vx2 : abs(vx2) * 0.5;
-```
+Shipping NS-EEL2 builds enable EEL1 compatibility. Check the active evaluator and reported equation errors before rewriting legacy syntax.
 
 ## Acknowledgements
 

@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="generator" content="pandoc" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>foo_vis_milk2 Presets Guide</title>
+  <title>foo_vis_milk2 Preset Debugging Guide</title>
   <style>
     /* Default styles provided by pandoc.
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -94,6 +94,7 @@
 <body>
 <nav class="doc-nav" aria-label="Documentation navigation">
   <a href="index.html">Home</a>
+  <a href="highlights.html">Highlights</a>
   <a href="install.html">Install</a>
   <a href="manual.html">Manual</a>
   <a href="presets.html">Presets</a>
@@ -133,6 +134,9 @@ Path</a>
 id="toc-float-samples-from-foobar2000">Float Samples from
 foobar2000</a></li>
 </ul></li>
+<li><a href="#expression-evaluator-compatibility"
+id="toc-expression-evaluator-compatibility">Expression Evaluator
+Compatibility</a></li>
 <li><a href="#custom-shape-rendering"
 id="toc-custom-shape-rendering">Custom Shape Rendering</a>
 <ul>
@@ -176,8 +180,9 @@ id="toc-texture-helper-macros">Texture Helper Macros</a></li>
 Texture Macros</a></li>
 <li><a href="#color-helpers" id="toc-color-helpers">Color
 Helpers</a></li>
-<li><a href="#safe-intrinsic-wrappers"
-id="toc-safe-intrinsic-wrappers">Safe Intrinsic Wrappers</a></li>
+<li><a href="#direct3d-9-intrinsic-wrappers"
+id="toc-direct3d-9-intrinsic-wrappers">Direct3D 9 Intrinsic
+Wrappers</a></li>
 <li><a href="#texture-lookup-aliases"
 id="toc-texture-lookup-aliases">Texture Lookup Aliases</a></li>
 </ul></li>
@@ -236,6 +241,9 @@ Preset Debugging Guide</h1>
 <p>Reference for debugging preset rendering differences between the
 original MilkDrop 2 (DirectX 9) and <code>foo_vis_milk2</code> (DirectX
 11.1).</p>
+<p>For preset browsing, per-panel startup restore, scheduling, and the
+Shadertoy <code>.milk3</code> format (including keyboard channels), see
+the <a href="manual.html#presets">Manual</a>.</p>
 <hr />
 <h2 id="rendering-pipeline-overview">Rendering Pipeline Overview</h2>
 <pre><code>VS[0] (previous frame)
@@ -244,35 +252,55 @@ original MilkDrop 2 (DirectX 9) and <code>foo_vis_milk2</code> (DirectX
 Warp Pass ──&gt; VS[1]       Reads VS[0], applies warp mesh distortion, writes VS[1]
   |
   v
-Blur Passes                Reads from frame, generates Gaussian blur levels
+Blur Passes                Reads VS[0] (previous frame), generates the Gaussian blur levels the shaders use
   |
   v
 Custom Shapes/Waves ──&gt; VS[1]   Drawn directly into VS[1] (alpha-blended)
   |
   v
-Comp Pass ──&gt; Backbuffer   Reads VS[1] + blur textures, applies comp shader</code></pre>
+Comp Pass ──&gt; Backbuffer   Reads VS[0] + blur textures, applies comp shader</code></pre>
 <ul>
 <li><strong>VS[0] and VS[1] ping-pong</strong> each frame. After comp
 writes to backbuffer, VS[1] becomes VS[0] next frame.</li>
-<li><strong>Warp mesh</strong>: GridX × GridY vertices (default 48 × 36,
-configurable 8–192).</li>
+<li><strong>The composite shader reads VS[0]</strong>, the previous
+frame that the blur textures are also built from, so
+<code>GetBlur*()</code> lines up with <code>GetPixel()</code>. Shapes
+and waves drawn this frame reach the composite on the next frame. Only
+the fixed-function composite (presets without a composite shader) reads
+VS[1].</li>
+<li><strong>Warp mesh</strong>: GridX × GridY vertices (default 48 × 36;
+<strong>Mesh size</strong> offers 8 × 6 to 192 × 144).</li>
 <li><strong>Composite mesh</strong>: Fixed 32 × 24 grid.</li>
+<li><strong>Resize</strong>: on the first frame after a resize, VS[0] is
+cleared (after the motion vectors, as in MilkDrop 2.25c). The preset's
+variables are kept; <code>per_frame_init</code> runs only when a preset
+loads.</li>
 </ul>
 <hr />
 <h2 id="shader-wrapping">Shader Wrapping</h2>
 <p><code>foo_vis_milk2</code> assembles shader text by combining include
 headers + defines + the preset shader body + wrapping code.</p>
 <h3 id="defines">Defines</h3>
-<pre><code>Warp: #define uv _uv.xy / #define uv_orig _uv.zw  (float4 _uv : TEXCOORD0)
-Comp: #define uv _uv.xy / #define uv_orig _uv.xy  (float2 _uv : TEXCOORD0)</code></pre>
-<p>Note: comp uses <code>float2 _uv</code> (no zw), so
-<code>uv_orig</code> = <code>uv</code> by design.</p>
+<pre><code>Warp: #define uv _uv.xy / #define uv_orig _uv.zw
+Comp: #define uv _uv.xy / #define uv_orig _uv.xy / #define hue_shader _vDiffuse.xyz
+Both: #define rad _rad_ang.x / #define ang _rad_ang.y
+      (float4 _vDiffuse : COLOR, float4 _uv : TEXCOORD0, float2 _rad_ang : TEXCOORD1)</code></pre>
+<p>Note: comp's <code>uv_orig</code> is defined as <code>_uv.xy</code>,
+so <code>uv_orig</code> = <code>uv</code> by design.</p>
+<p><code>#line</code> directives keep compiler line numbers matching the
+preset's shader text, so errors point at the preset's own lines rather
+than at the prepended <code>include.fx</code>.</p>
 <h3 id="firstlast-lines">First/Last Lines</h3>
 <pre class="hlsl"><code>// First line (both warp and comp):
 float3 ret = 0;
 
 // Last line:
 _return_value = float4(ret.xyz, _vDiffuse.w);</code></pre>
+<p>In builds with per-pixel transparency support (the shipping builds),
+the composite's last line also applies the
+<code>_comp_transparency</code> and <code>_comp_transition</code>
+constants; with transparency off, the color written is still
+<code>ret.xyz</code>.</p>
 <hr />
 <h2
 id="milk-file-format-backtick-prefix-on-shader-lines"><code>.milk</code>
@@ -311,8 +339,8 @@ Differences</h2>
 MilkDrop and <code>foo_vis_milk2</code> is <strong>NaN
 propagation</strong>. DX9 hardware (especially NVIDIA) handled edge
 cases in non-standard ways, while DX11 follows IEEE 754 strictly.</p>
-<p><code>foo_vis_milk2</code> applies safe shader intrinsic wrappers to
-prevent NaN from entering the feedback loop:</p>
+<p><code>foo_vis_milk2</code> applies Direct3D 9 shader intrinsic
+wrappers to prevent NaN from entering the feedback loop:</p>
 <table>
 <thead>
 <tr>
@@ -336,22 +364,29 @@ prevent NaN from entering the feedback loop:</p>
 <td><code>sqrt(abs(x))</code> always positive</td>
 </tr>
 <tr>
-<td><code>log(x ≤ 0)</code></td>
-<td>Large negative</td>
-<td>-Infinity / NaN</td>
-<td>Clamp to tiny positive</td>
+<td><code>log</code>, <code>log2</code>, <code>log10</code></td>
+<td><code>log(abs(x))</code></td>
+<td>NaN / -Infinity</td>
+<td><code>log(max(1e-30, abs(x)))</code></td>
+</tr>
+<tr>
+<td><code>rsqrt(negative)</code></td>
+<td><code>rsqrt(abs(x))</code></td>
+<td>NaN</td>
+<td><code>rsqrt(abs(x))</code></td>
 </tr>
 <tr>
 <td><code>tan()</code> at poles</td>
-<td>Infinity × 0 = 0</td>
-<td>Infinity × 0 = NaN</td>
-<td>Clamp to large finite</td>
+<td>±FLT_MAX</td>
+<td>±Infinity</td>
+<td>Clamp to ±FLT_MAX</td>
 </tr>
 <tr>
-<td><code>pow(negative, non-int)</code></td>
-<td><code>abs(x)^y</code> or 0</td>
+<td><code>pow(negative, y)</code></td>
+<td><code>abs(x)^y</code>; signed for constant exponents 1, 3, 5, −1,
+−3</td>
 <td>NaN</td>
-<td>Guard negative bases</td>
+<td><code>pow(abs(x), y)</code>; signed helpers for those exponents</td>
 </tr>
 <tr>
 <td><code>asin</code>/<code>acos</code> outside [-1,1]</td>
@@ -373,9 +408,15 @@ prevent NaN from entering the feedback loop:</p>
 </tr>
 <tr>
 <td><code>x / 0</code></td>
-<td>±FLT_MAX</td>
+<td>+FLT_MAX</td>
 <td>±Infinity</td>
 <td>Replace zero denominators with epsilon</td>
+</tr>
+<tr>
+<td><code>int / int</code></td>
+<td>Truncated</td>
+<td>Truncated</td>
+<td>Kept as integer division</td>
 </tr>
 </tbody>
 </table>
@@ -429,7 +470,7 @@ foobar2000</h3>
 <pre><code>foobar2000 float [-1.0, +1.0]
   |
   v
-Waveform buffer (576 samples, stereo)
+Waveform buffer (newest 13 ms, 576 samples at 44.1 kHz; other rates resampled; downmixed to stereo, scaled to ±128)
   |
   v
 FFT (512 frequency bins)
@@ -441,6 +482,43 @@ FFT (512 frequency bins)
 Available as EEL variables and shader constants</code></pre>
 <p>This differs from the original MilkDrop 2 which received 8-bit
 unsigned PCM from Winamp.</p>
+<p>The shader spectrum uses a separate configurable FFT (512–8192
+samples, default 2048). Its smoothing is frame-rate independent, its
+peak decay is flushed to zero before it reaches denormal values, and RMS
+normalization state is isolated per visualization instance. Each frame
+analyzes the newest audio, ending at the stream's current position, so
+consecutive windows overlap at high frame rates.</p>
+<p>Its attack and decay are preset values. They are read from
+<code>fFFTAttack</code>/<code>fFFTDecay</code> or BeatDrop's
+<code>FFTAttack</code>/<code>FFTDecay</code> (the <code>f</code>
+spelling wins when both are present), and saved as
+<code>fFFTAttack</code>/<code>fFFTDecay</code> only, following the
+<code>f</code> prefix of the other floating-point preset values
+(<code>fDecay</code>, <code>fGammaAdj</code>, ...). BeatDrop reads only
+its own spelling, so presets saved here open in BeatDrop with its
+defaults for these two values.</p>
+<hr />
+<h2 id="expression-evaluator-compatibility">Expression Evaluator
+Compatibility</h2>
+<p>Shipping builds use <strong>NS-EEL2 with EEL1 compatibility</strong>,
+not projectM EEL. Legacy constructs such as <code>assign</code>,
+<code>if</code>, <code>equal</code>, <code>above</code>, and
+<code>below</code> are accepted in this configuration; conversion to
+EEL2-style operators is not generally required. <code>rand()</code>
+keeps fractional results for compatibility with MilkDrop 2.25c.</p>
+<p>NS-EEL2 builds also provide <code>int(x)</code>
+(<code>floor(x)</code>, which WDL's EEL2 lacks) and BeatDrop's
+<code>sound(first, end)</code>: the sum of the left/right-averaged
+magnitudes of the 512-bin analysis spectrum over bins
+<code>[first, end)</code>. The bounds are truncated, put in order and
+clamped to 0–512; a non-finite bound returns 0.</p>
+<p>When diagnosing equation differences, check which evaluator the build
+actually uses. projectM EEL remains a build-time alternative and can
+differ in syntax and evaluation behavior. Expression compilation errors
+reject the affected code rather than running a partially compiled
+expression. The <a href="manual.html#preset-editor-window">preset
+editor</a> also points at the first statement that EEL1 compatibility
+mode skips.</p>
 <hr />
 <h2 id="custom-shape-rendering">Custom Shape Rendering</h2>
 <h3 id="shapes">Shapes</h3>
@@ -449,6 +527,8 @@ unsigned PCM from Winamp.</p>
 <li>Each shape has init code, per-frame code, and per-vertex code (EEL
 expressions)</li>
 <li>Shapes are drawn into VS[1] with alpha or additive blending</li>
+<li><code>num_inst</code> is clamped to 0–1024 when a preset is loaded,
+since an unbounded instance count can stall the renderer</li>
 </ul>
 <h3 id="waveforms">Waveforms</h3>
 <ul>
@@ -456,6 +536,7 @@ expressions)</li>
 <li>Spectrum mode available (<code>bSpectrum=1</code>)</li>
 <li>Drawing modes: lines, dots, thick lines</li>
 <li>Additive blending option</li>
+<li>Lines are drawn aliased (one pixel wide), as in Direct3D 9</li>
 </ul>
 <hr />
 <h2 id="common-debugging-scenarios">Common Debugging Scenarios</h2>
@@ -475,6 +556,12 @@ tiny per-channel differences.</li>
 <li><strong>Toggle "Fix legacy shaders"</strong> in advanced preferences
 to compare behavior with and without automatic compatibility
 rewrites.</li>
+<li><strong>Compare SDR and HDR output.</strong> HDR paper-white follows
+Windows' per-display <strong>SDR content brightness</strong> by default
+(200-nit fallback) unless <strong>HDR paper white</strong> in Advanced
+preferences sets a fixed 80–480 nits, and highlights are soft-compressed
+toward the display peak. A brightness difference is not necessarily a
+change to the preset's color equations.</li>
 </ol>
 <h3
 id="preset-works-in-milkdrop-2-dx9-but-not-foo_vis_milk2-dx11">Preset
@@ -484,12 +571,14 @@ Works in MilkDrop 2 (DX9) but not <code>foo_vis_milk2</code> (DX11)</h3>
 Model 2.0</strong> or <strong>Shader Model 2.x</strong> options in
 preferences (these map to DX11 compatibility profiles), not legacy
 <code>ps_2_*</code> assumptions.</li>
-<li><strong>Check EEL syntax compatibility.</strong> EEL1 compatibility
-mode is disabled; presets using constructs such as <code>assign</code>,
-<code>if</code>, <code>equal</code>, <code>above</code>, or
-<code>below</code> may require EEL2-style conversion.</li>
-<li><strong>Verify texture availability and naming.</strong> Missing
-textures can fall back differently than in DX9.</li>
+<li><strong>Check expression errors and the active evaluator.</strong>
+Shipping NS-EEL2 builds enable EEL1 compatibility; do not assume legacy
+constructs need rewriting. Alternative projectM EEL builds may behave
+differently.</li>
+<li><strong>Verify texture availability and naming.</strong> A missing
+texture produces a diagnostic, but the remaining shader resources still
+bind. The preset may render incompletely instead of failing outright;
+see the <a href="textures.html#missing-textures">Textures Guide</a>.</li>
 <li><strong>Check for HLSL variable shadowing and compiler-fix side
 effects.</strong> <code>foo_vis_milk2</code> may rename symbols that
 shadow built-in functions.</li>
@@ -505,22 +594,32 @@ through the feedback path and produce visible divergence.</li>
 can differ in edge-case preset configurations.</li>
 <li><strong>Verify mesh size.</strong> Default mesh size is 48 × 36 (DX9
 MilkDrop used 32 × 24 or 48 × 36 depending on configuration).</li>
+<li><strong>Check texture size and canvas overrides.</strong> The
+configured texture-size mode is preserved across resource recreation.
+Auto modes recalculate for the current window; per-preset annotation
+overrides can still cap the feedback canvas.</li>
 </ol>
 <h3 id="recommended-advanced-debug-workflow">Recommended Advanced Debug
 Workflow</h3>
 <ol type="1">
-<li>In <strong>Advanced &gt; Visualization &gt; MilkDrop 2</strong>,
-turn <strong>Debug output</strong> on to dump shader source to
-<code>milkdrop2\debug\</code>.</li>
+<li>Press <strong>CTRL+D</strong> (source) and/or
+<strong>CTRL+A</strong> (disassembly) to arm a one-shot dump, then
+reload the preset; its warp/comp shaders are written to
+<code>milkdrop2\debug\</code>. <strong>Debug output</strong> in
+<strong>File &gt; Preferences &gt; Advanced &gt; Visualizations &gt;
+MilkDrop</strong> adds diagnostic messages to the console.</li>
 <li>Reproduce the issue and inspect dumped warp/comp shader
 source/disassembly.</li>
 <li>Toggle <strong>Fix legacy shaders</strong> off to isolate whether a
 compatibility rewrite is involved.</li>
-<li>Enable <strong>Treat shader warnings as errors</strong> for strict
-compile mode (<code>/WX</code> equivalent) during investigation.</li>
-<li>Finally, try <strong>WARP</strong> to isolate issues between
-MilkDrop and the GPU/driver. To enable unconditionally, set
-<code>MILK2_FORCE_WARP</code> environment variable to 1.</li>
+<li>Enable <strong>Treat shader compile warnings as errors</strong> for
+strict compile mode (<code>/WX</code> equivalent) during
+investigation.</li>
+<li>Finally, compare another GPU vendor or driver to isolate issues
+between MilkDrop and the GPU/driver. Only Debug builds fall back to the
+<strong>WARP</strong> software rasterizer, and only when no hardware
+device can be created; there is no setting or environment variable that
+forces it.</li>
 </ol>
 <h3
 id="fxc-equivalent-compile-commands-used-by-foo_vis_milk2">FXC-Equivalent
@@ -538,7 +637,7 @@ class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb6-
 <span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>fxc <span class="op">/</span>E <span class="fu">PS</span> <span class="op">/</span>T ps_4_0 <span class="op">/</span>Gec your_shader<span class="op">.</span><span class="fu">hlsl</span></span>
 <span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>fxc <span class="op">/</span>E <span class="fu">PS</span> <span class="op">/</span>T ps_5_0 <span class="op">/</span>Gec your_shader<span class="op">.</span><span class="fu">hlsl</span></span>
 <span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Strict mode when &quot;Treat shader warnings as errors&quot; is enabled</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Strict mode when &quot;Treat shader compile warnings as errors&quot; is enabled</span></span>
 <span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>fxc <span class="op">/</span>E <span class="fu">PS</span> <span class="op">/</span>T ps_4_0_level_9_3 <span class="op">/</span>Gec <span class="op">/</span>WX your_shader<span class="op">.</span><span class="fu">hlsl</span></span></code></pre></div>
 <p>Notes:</p>
 <ul>
@@ -549,17 +648,26 @@ class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb6-
 errors</strong>.</li>
 <li>The DX11 implementation uses <code>ps_4_0_level_9_1</code> /
 <code>ps_4_0_level_9_3</code> for SM 2.x-style compatibility instead of
-direct <code>ps_2_*</code> targets.</li>
+direct <code>ps_2_*</code> targets. A pixel shader that fails to compile
+for either is retried as <code>ps_4_0</code>.</li>
+<li>Compile errors name the preset being loaded and are recorded as that
+preset's last error in the annotations (when enabled).</li>
 </ul>
 <hr />
 <h2 id="key-constants-reference">Key Constants Reference</h2>
 <p>All constants, samplers, defines, and helper functions are declared
 in <code>include.fx</code>, which is prepended to every assembled
-shader.</p>
+shader. It is built into the component; to experiment with it, enable
+<strong>Override built-in shaders with
+"&lt;profile&gt;\milkdrop2\data"</strong> (advanced preferences), which
+writes the built-in copy to <code>milkdrop2\data\include.fx</code> for
+editing when the file is missing. The shader cache key covers the
+effective <code>include.fx</code> text, so edits never reuse stale
+bytecode.</p>
 <h3 id="constant-buffers">Constant Buffers</h3>
 <pre><code>_c0     = aspect ratio (.xy = UV multiplier for fullscreen aspect-aware paste; .zw = inverse)
-_c1     = (reserved)
-_c2     = (.x = time, .y = fps, .z = frame, .w = progress)
+_c1     = aspect_sd: screen-dependent aspect (as _c0, but 1 in screen-dependent render mode; .zw = inverse)
+_c2     = (.x = time since preset start, .y = fps, .z = frame, .w = progress)
 _c3     = (.x = bass, .y = mid, .z = treb, .w = vol)
 _c4     = (.x = bass_att, .y = mid_att, .z = treb_att, .w = vol_att)
 _c5     = (.xy = blur1 scale+bias, .zw = blur2 scale+bias)
@@ -572,13 +680,15 @@ _c11    = slow_roam_sin ~= 0.5 + 0.5 * sin(time * float4(~0.005, ~0.008, ~0.013,
 _c12    = (.x = mip_x, .y = mip_y, .z = mip_avg, .w = unused)
 _c13    = (.x = blur2_min, .y = blur2_max, .z = blur3_min, .w = blur3_max)</code></pre>
 <p>Additional constants for <code>foo_vis_milk2</code>:</p>
-<pre><code>_c14    = mouse (.xy = position, .z = button hold, .w = mouse click)
+<pre><code>_c14    = mouse (.xy = position 0-1, top-left origin, -1 outside the window; .z = last click x, positive while the button is held; .w = last click y, positive for two frames after a click)
 _c15    = (.x = hour, .y = minute, .z = second, .w = total seconds)
 _c16    = (.x = year, .y = month, .z = day, .w = weekday 1-7)
 _c17    = (.x = bass_smooth, .y = mid_smooth, .z = treb_smooth, .w = vol_smooth)
-_c18    = (.x = vis_intensity, .y = vis_shift, .z = vis_version, .w = unused)
-_c19    = (.x = colshift_hue, .y = colshift_saturation, .z = colshift_brightness, .w = unused)
-_c20    = (.x = gamma_adj, .y = echo_alpha_param, .z = echo_inv_zoom, .w = echo_orient_param)</code></pre>
+_c18    = (.x = vis_intensity, .y = vis_shift, .z = vis_version, .w = fft_hz_ref: 22050, or 24000 for the MilkDrop 3 audio profile)
+_c19    = (.x = colshift_hue, .y = colshift_saturation, .z = colshift_brightness, .w = largest sampler_fft texel this frame)
+_c20    = (.x = gamma_adj, .y = echo_alpha_param, .z = echo_inv_zoom, .w = echo_orient_param)
+_c21    = game controller sticks (.xy = left stick, .zw = right stick; -1..1, +y = up)
+_c22    = (.x = left trigger, .y = right trigger, .z = connected, .w = button bitmask)</code></pre>
 <h3 id="random-values">Random Values</h3>
 <pre><code>rand_frame    float4 random values updated each frame
 rand_preset   float4 random values set once at preset load</code></pre>
@@ -654,7 +764,8 @@ rot_rand1–rot_rand4  random: re-randomized every frame</code></pre>
 </tr>
 <tr>
 <td><code>aspect</code></td>
-<td><code>_c0</code></td>
+<td><code>_c0</code> (also <code>aspect_sd</code> =
+<code>_c1</code>)</td>
 </tr>
 <tr>
 <td><code>texsize</code></td>
@@ -670,7 +781,8 @@ rot_rand1–rot_rand4  random: re-randomized every frame</code></pre>
 </tr>
 <tr>
 <td><code>mip_x</code> / <code>mip_y</code> / <code>mip_avg</code></td>
-<td><code>_c12.x</code> / <code>.y</code> / <code>.z</code></td>
+<td><code>_c12.x</code> / <code>.y</code> / <code>.z</code> (also
+<code>mip_xy</code> = <code>.xy</code>)</td>
 </tr>
 <tr>
 <td><code>blur1_min</code> / <code>blur1_max</code></td>
@@ -708,7 +820,8 @@ rot_rand1–rot_rand4  random: re-randomized every frame</code></pre>
 <tr>
 <td><code>vis_intensity</code> / <code>vis_shift</code> /
 <code>vis_version</code></td>
-<td><code>_c18.xyz</code></td>
+<td><code>_c18.xyz</code> (also <code>fft_hz_ref</code> =
+<code>_c18.w</code>)</td>
 </tr>
 <tr>
 <td><code>colshift_hue</code> / <code>colshift_saturation</code> /
@@ -721,11 +834,43 @@ rot_rand1–rot_rand4  random: re-randomized every frame</code></pre>
 <td><code>_c20.xyzw</code> (per-frame gamma and video-echo state)</td>
 </tr>
 <tr>
+<td><code>pad_lx</code> / <code>pad_ly</code> / <code>pad_rx</code> /
+<code>pad_ry</code></td>
+<td><code>_c21.xyzw</code> (also <code>pad_lstick</code> =
+<code>.xy</code>, <code>pad_rstick</code> = <code>.zw</code>)</td>
+</tr>
+<tr>
+<td><code>pad_lt</code> / <code>pad_rt</code> /
+<code>pad_connected</code> / <code>pad_buttons</code></td>
+<td><code>_c22.xyzw</code> (also <code>pad_triggers</code> =
+<code>.xy</code>)</td>
+</tr>
+<tr>
+<td><code>GetPadButton(n)</code></td>
+<td>Bit <code>n</code> of <code>pad_buttons</code> as 0/1 (see
+below)</td>
+</tr>
+<tr>
 <td><code>lum(x)</code></td>
 <td><code>dot(x, float3(0.32, 0.49, 0.29))</code></td>
 </tr>
 </tbody>
 </table>
+<p>Game controller buttons (<code>GetPadButton(n)</code> bits, and the
+matching per-frame/per-vertex EEL variables): 0 = A
+(<code>pad_a</code>), 1 = B (<code>pad_b</code>), 2 = X
+(<code>pad_x</code>), 3 = Y (<code>pad_y</code>), 4 = LB
+(<code>pad_lb</code>), 5 = RB (<code>pad_rb</code>), 6 = left stick
+click (<code>pad_ls</code>), 7 = right stick click
+(<code>pad_rs</code>), 8 = View (<code>pad_view</code>), 9 = Menu
+(<code>pad_menu</code>), 10–13 = D-pad up/down/left/right
+(<code>pad_up</code>, <code>pad_down</code>, <code>pad_left</code>,
+<code>pad_right</code>). EEL also gets <code>pad_connected</code>,
+<code>pad_lx</code>, <code>pad_ly</code>, <code>pad_rx</code>,
+<code>pad_ry</code>, <code>pad_lt</code>, <code>pad_rt</code> and
+<code>pad_buttons</code>. The first connected controller is used through
+Windows.Gaming.Input on all supported architectures, and input is zero
+while foobar2000 is in the background.</p>
 <h3 id="texture-helper-macros">Texture Helper Macros</h3>
 <pre class="hlsl"><code>GetMain(uv)         tex2D(sampler_main, uv).xyz
 GetPixel(uv)        tex2D(sampler_main, uv).xyz                  // alias for GetMain
@@ -733,21 +878,62 @@ GetBlur1(uv)        tex2D(sampler_blur1, uv).xyz * scale + bias
 GetBlur2(uv)        tex2D(sampler_blur2, uv).xyz * scale + bias
 GetBlur3(uv)        tex2D(sampler_blur3, uv).xyz * scale + bias</code></pre>
 <h3 id="audio-texture-macros">Audio Texture Macros</h3>
-<pre class="hlsl"><code>GetFFT(p)           FFT magnitude at normalized position p ∈ [0,1]
+<pre class="hlsl"><code>GetFFT(p)           FFT magnitude at normalized position p ∈ [0,1] (square root of the texel)
 GetFFTPeak(p)       FFT peak-hold at normalized position p
-GetFFTHz(hz)        FFT magnitude at frequency in Hz (0–22050)
+GetFFTHz(hz)        FFT magnitude at frequency in Hz (0–fft_hz_ref)
 GetFFTPeakHz(hz)    FFT peak at frequency in Hz
 GetWave(p)          Waveform sample (average of L+R) at position p
 GetWaveLeft(p)      Left channel waveform at position p
 GetWaveRight(p)     Right channel waveform at position p</code></pre>
-<p>Case-insensitive snake_case aliases are also defined:
-<code>get_fft</code>, <code>get_fft_peak</code>,
-<code>get_fft_hz</code>, <code>get_fft_peak_hz</code>,
-<code>get_wave</code>, <code>get_wave_left</code>,
-<code>get_wave_right</code>.</p>
+<p>Lowercase snake_case aliases are also defined: <code>get_fft</code>,
+<code>get_fft_peak</code>, <code>get_fft_hz</code>,
+<code>get_fft_peak_hz</code>, <code>get_wave</code>,
+<code>get_wave_left</code>, <code>get_wave_right</code>.
+<code>HAS_FFT_PEAK</code> is defined as <code>1</code>.</p>
+<p>MilkDrop 3, BeatDrop and Milkwave names are defined as well:
+<code>mouse_clicked</code> (<code>_c14.z</code>),
+<code>mouse_released</code> (<code>_c14.w</code>), <code>sysTime</code>
+(<code>_c15</code>) and <code>sysDate</code> (<code>_c16</code>), with
+their components <code>sysTimeHour</code>, <code>sysTimeMinute</code>,
+<code>sysTimeSecond</code>, <code>sysTimeTotalSeconds</code>,
+<code>sysDateYear</code>, <code>sysDateMonth</code>,
+<code>sysDateDay</code> and <code>sysDateWeekday</code>.</p>
+<p>MDropDX12 names are defined too:</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Expands To</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>idate</code></td>
+<td><code>float4(year, month - 1, day, total_seconds)</code>
+(Shadertoy's <code>iDate</code>: month 0–11)</td>
+</tr>
+<tr>
+<td><code>idate_year</code> / <code>idate_month</code> /
+<code>idate_day</code> / <code>idate_seconds</code></td>
+<td>The components of <code>idate</code></td>
+</tr>
+<tr>
+<td><code>sampler_audio</code></td>
+<td><code>sampler_fft</code></td>
+</tr>
+<tr>
+<td><code>_fftParams</code></td>
+<td><code>float4(0.5, fft_hz_ref, frame peak, 0)</code>: <code>.x</code>
+is the exponent <code>GetFFT()</code> applies to texels (square root),
+<code>.z</code> the largest texel this frame (<code>_c19.w</code>), for
+presets that normalize the spectrum to it</td>
+</tr>
+</tbody>
+</table>
 <p>The <code>sampler_fft</code> spectrum is produced by a dedicated
-high-resolution FFT whose window size is configurable (Preferences &gt;
-<strong>Image Cache and Audio</strong> &gt; <strong>FFT size</strong>,
+high-resolution FFT whose window size is configurable (<strong>File &gt;
+Preferences &gt; Visualizations &gt; MilkDrop</strong>, <strong>Image
+cache and audio analysis</strong> &gt; <strong>FFT size</strong>,
 default <code>2048</code> samples; clamped to a power of two in
 <code>[512, 8192]</code>). A larger window yields finer frequency
 resolution for <code>get_fft*</code>. The legacy 576-sample analysis FFT
@@ -760,79 +946,122 @@ unaffected by the configured resolution.</p>
 <pre class="hlsl"><code>shiftHSV(rgb)       Shifts an RGB color in HSV space by colshift_hue,
                     colshift_saturation, and colshift_brightness; returns the
                     input unchanged when all three are 0.</code></pre>
-<h3 id="safe-intrinsic-wrappers">Safe Intrinsic Wrappers</h3>
+<h3 id="direct3d-9-intrinsic-wrappers">Direct3D 9 Intrinsic
+Wrappers</h3>
 <p><code>foo_vis_milk2</code> automatically rewrites shader intrinsic
-calls to use safe wrappers that prevent NaN/Infinity propagation under
-DX11 IEEE 754 rules. The replacement is done during shader assembly (in
-<code>shader.cpp</code>), so preset code calling e.g.
-<code>normalize(x)</code> actually executes
-<code>_safe_normalize(x)</code>.</p>
-<p>All safe functions are overloaded for <code>float</code>,
-<code>float2</code>, <code>float3</code>, and <code>float4</code>:</p>
+calls to use wrappers that reproduce Direct3D 9 behavior and prevent
+NaN/Infinity propagation under DX11 IEEE 754 rules. The replacement is
+done during shader assembly (in <code>shader.cpp</code>), so preset code
+calling e.g. <code>normalize(x)</code> actually executes
+<code>_d3d9_normalize(x)</code>.</p>
+<p>All wrappers are overloaded for <code>float</code>,
+<code>float2</code>, <code>float3</code>, and <code>float4</code>,
+except <code>_d3d9_atan2</code>, which takes <code>float</code>
+only:</p>
 <table>
 <thead>
 <tr>
 <th>Original Call</th>
-<th>Safe Wrapper</th>
+<th>Wrapper</th>
 <th>Implementation</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>normalize(x)</code></td>
-<td><code>_safe_normalize(x)</code></td>
+<td><code>_d3d9_normalize(x)</code></td>
 <td>Returns 0 if <code>dot(x,x) == 0</code>, else
 <code>x * rsqrt(dot)</code></td>
 </tr>
 <tr>
 <td><code>sqrt(x)</code></td>
-<td><code>_safe_sqrt(x)</code></td>
+<td><code>_d3d9_sqrt(x)</code></td>
 <td><code>sqrt(abs(x))</code></td>
 </tr>
 <tr>
 <td><code>log(x)</code></td>
-<td><code>_safe_log(x)</code></td>
-<td><code>log(max(1e-30, x))</code></td>
+<td><code>_d3d9_log(x)</code></td>
+<td><code>log(max(1e-30, abs(x)))</code></td>
+</tr>
+<tr>
+<td><code>log2(x)</code></td>
+<td><code>_d3d9_log2(x)</code></td>
+<td><code>log2(max(1e-30, abs(x)))</code></td>
+</tr>
+<tr>
+<td><code>log10(x)</code></td>
+<td><code>_d3d9_log10(x)</code></td>
+<td><code>log10(max(1e-30, abs(x)))</code></td>
+</tr>
+<tr>
+<td><code>rsqrt(x)</code></td>
+<td><code>_d3d9_rsqrt(x)</code></td>
+<td><code>rsqrt(abs(x))</code></td>
 </tr>
 <tr>
 <td><code>tan(x)</code></td>
-<td><code>_safe_tan(x)</code></td>
-<td><code>clamp(tan(x), -1e4, 1e4)</code></td>
+<td><code>_d3d9_tan(x)</code></td>
+<td><code>clamp(tan(x), -FLT_MAX, FLT_MAX)</code></td>
 </tr>
 <tr>
 <td><code>pow(x, y)</code></td>
-<td><code>_safe_pow(x, y)</code></td>
+<td><code>_d3d9_pow(x, y)</code></td>
 <td><code>pow(abs(x), y)</code></td>
 </tr>
 <tr>
+<td><code>pow(x, 1)</code></td>
+<td>unchanged</td>
+<td><code>x</code> (sign kept)</td>
+</tr>
+<tr>
+<td><code>pow(x, 3)</code>, <code>pow(x, 5)</code>,
+<code>pow(x, -1)</code>, <code>pow(x, -3)</code></td>
+<td><code>_d3d9_pow3(x)</code>, <code>_d3d9_pow5(x)</code>,
+<code>_d3d9_powm1(x)</code>, <code>_d3d9_powm3(x)</code></td>
+<td><code>x*x*x</code>, <code>x²·x²·x</code>, <code>1/x</code>,
+<code>1/(x*x*x)</code> (sign kept, as DirectX 9's compiler
+produced)</td>
+</tr>
+<tr>
 <td><code>asin(x)</code></td>
-<td><code>_safe_asin(x)</code></td>
+<td><code>_d3d9_asin(x)</code></td>
 <td><code>asin(clamp(x, -1, 1))</code></td>
 </tr>
 <tr>
 <td><code>acos(x)</code></td>
-<td><code>_safe_acos(x)</code></td>
+<td><code>_d3d9_acos(x)</code></td>
 <td><code>acos(clamp(x, -1, 1))</code></td>
 </tr>
 <tr>
 <td><code>atan2(y, x)</code></td>
-<td><code>_safe_atan2(y, x)</code></td>
+<td><code>_d3d9_atan2(y, x)</code></td>
 <td><code>atan2(y, x + 1e-20)</code></td>
 </tr>
 </tbody>
 </table>
-<p>Additionally, <code>_safe_denom(x)</code> replaces zero denominators
+<p>Exponents are matched when written as literals (<code>3</code>,
+<code>3.0</code>, <code>3.0f</code>, <code>-1</code>); an exponent held
+in a variable uses <code>_d3d9_pow</code>.</p>
+<p>Additionally, <code>_d3d9_denom(x)</code> replaces zero denominators
 with <code>1e-30</code> to prevent <code>0/0 → NaN</code> and
-<code>x/0 → Infinity</code>. Division wrapping is applied during shader
-compilation when <code>_safe_denom</code> is not already present.</p>
+<code>x/0 → Infinity</code>. It is also overloaded for
+<code>int</code>–<code>int4</code> (zero becomes 1, so
+<code>int / int</code> keeps truncating like DirectX 9) and
+<code>bool</code>–<code>bool4</code> (divides as float). Division
+wrapping wraps every denominator that is not a numeric literal.</p>
+<p>Each rewrite is applied only when its helper is present in the
+assembled shader text, so a custom <code>include.fx</code> without the
+<code>_d3d9_*</code> helpers leaves the matching calls and divisions
+unchanged.</p>
 <p>Note: these compatibility functions can be disabled in Advanced
 preferences by turning off <strong>Fix legacy shaders</strong>.</p>
 <h3 id="texture-lookup-aliases">Texture Lookup Aliases</h3>
-<p>Case-insensitive texture lookup aliases:</p>
-<pre class="hlsl"><code>tex1d   → tex1D
-tex2d   → tex2D
-tex3d   → tex3D
-texcube → texCUBE</code></pre>
+<p>Texture lookup and sampler type aliases:</p>
+<pre class="hlsl"><code>tex1d, texture1D   → tex1D
+tex2d, texture2D   → tex2D
+tex3d, texture3D   → tex3D
+texcube, texCube   → texCUBE
+SAMPLER1D / SAMPLER2D / SAMPLER3D → sampler1D / sampler2D / sampler3D</code></pre>
 <hr />
 <h2 id="sampler-register-map">Sampler Register Map</h2>
 <p>Up to 16 sampler slots are available:</p>
@@ -843,29 +1072,37 @@ sampler_fw_main    bilinear, wrap
 sampler_fc_main    bilinear, clamp
 sampler_pw_main    point, wrap
 sampler_pc_main    point, clamp</code></pre>
-<p>All five sample from <code>PrevFrameImage</code> (VS[1] for comp,
-VS[0] for warp). The prefix encodes filter (F=bilinear, P=point) and
-address mode (W=wrap, C=clamp). Case-insensitive aliases are defined
-(e.g. <code>sampler_FW_main</code>).</p>
+<p>All five sample from <code>PrevFrameImage</code>, which is VS[0] (the
+previous frame) for both warp and comp. The prefix encodes filter
+(F=bilinear, P=point) and address mode (W=wrap, C=clamp). Uppercase
+aliases are defined (e.g. <code>sampler_FW_main</code>).</p>
 <h3 id="built-in-noise-samplers">Built-in Noise Samplers</h3>
-<pre><code>sampler_noise_lq       256×256 noise (bilinear)
-sampler_noise_lq_lite  32×32 noise (bilinear)
-sampler_noise_mq       256×256 noise (4× cubic)
-sampler_noise_hq       256×256 noise (8× cubic)
-sampler_noisevol_lq    32×32×32 3D noise
-sampler_noisevol_hq    32×32×32 3D noise (4× cubic)</code></pre>
-<p>Each noise sampler has a matching <code>texsize_*</code>
-<code>float4</code> with
-<code>(width, height, 1/width, 1/height)</code>.</p>
+<pre><code>sampler_noise_lq       256×256 random noise, unsmoothed
+sampler_noise_lq_lite  32×32 random noise, unsmoothed
+sampler_noise_mq       256×256 noise (cubic interpolation every 4 texels)
+sampler_noise_hq       256×256 noise (cubic interpolation every 8 texels)
+sampler_noisevol_lq    32×32×32 3D noise, unsmoothed
+sampler_noisevol_hq    32×32×32 3D noise (cubic interpolation every 4 texels)</code></pre>
+<p>The 2D noise textures carry a full box-filtered mip chain, as
+Direct3D 9 generated for them; the volumes have one level. Each noise
+sampler has a matching <code>texsize_*</code> <code>float4</code> with
+<code>(width, height, 1/width, 1/height)</code>.
+<code>sampler_noise_lq_st</code> (256×256 uniform full-range RGBA noise,
+the Shadertoy <code>Noise</code> channel) can also be declared; see the
+<a href="textures.html#built-in-textures">Textures Guide</a>.</p>
 <h3 id="blur-samplers">Blur Samplers</h3>
 <pre><code>sampler_blur1    blur level 1
 sampler_blur2    blur level 2
 sampler_blur3    blur level 3</code></pre>
+<p>Blur levels are rendered from VS[0] each frame, only up to the
+highest level a current shader samples.</p>
 <h3 id="audio-samplers">Audio Samplers</h3>
 <pre><code>sampler_fft      FFT audio spectrum texture (row 0.25 = magnitude, row 0.75 = peak)
 sampler_wave     Waveform audio texture (row 0.25 = left, row 0.75 = right)</code></pre>
 <p>User textures from disk are bound to available slots with
-prefix-based filtering and wrapping modes (FW/FC/PW/PC).</p>
+prefix-based filtering and wrapping modes (FW/FC/PW/PC). A preset's own
+array constants (for example <code>float4 texsize_foo[8]</code>) are
+left alone when the built-in parameters are bound.</p>
 <hr />
 <h2 id="preset-fix-notes">Preset Fix Notes</h2>
 <h3 id="martin---lonely-goosemilk"><em>martin - lonely

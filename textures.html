@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="generator" content="pandoc" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>foo_vis_milk2 Textures Guide</title>
+  <title>Textures in foo_vis_milk2</title>
   <style>
     /* Default styles provided by pandoc.
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -29,6 +29,7 @@
 <body>
 <nav class="doc-nav" aria-label="Documentation navigation">
   <a href="index.html">Home</a>
+  <a href="highlights.html">Highlights</a>
   <a href="install.html">Install</a>
   <a href="manual.html">Manual</a>
   <a href="presets.html">Presets</a>
@@ -64,6 +65,10 @@ id="toc-sampler-options-preset-authors">Sampler Options (Preset
 Authors)</a></li>
 <li><a href="#texture-cache" id="toc-texture-cache">Texture
 Cache</a></li>
+<li><a href="#missing-textures" id="toc-missing-textures">Missing
+Textures</a></li>
+<li><a href="#shadertoy-channels" id="toc-shadertoy-channels">Shadertoy
+Channels</a></li>
 <li><a href="#tips" id="toc-tips">Tips</a></li>
 </ul></li>
 </ul>
@@ -113,11 +118,14 @@ library.</p>
 </table>
 <p>All formats are loaded via Windows Imaging Component (WIC) or the DDS
 loader from DirectXTK and converted to GPU-compatible formats
-internally.</p>
+internally. Windows includes no WIC codec for <code>.tga</code>, so
+Targa files load only where one is installed. Texels are used as stored:
+sRGB metadata (PNG sRGB/gAMA chunks, JPEG EXIF color space, DDS sRGB
+formats) is ignored. Images larger than 4096 pixels on either side are
+scaled down to fit while loading; DDS files load as stored.</p>
 <h2 id="where-to-put-textures">Where to Put Textures</h2>
-<p>When a preset requests a texture (or sprite),
-<code>foo_vis_milk2</code> searches for a matching file in the following
-order:</p>
+<p>When a preset shader requests a texture, <code>foo_vis_milk2</code>
+searches for a matching file in the following order:</p>
 <table>
 <thead>
 <tr>
@@ -145,14 +153,20 @@ default)</td>
 </tr>
 </tbody>
 </table>
-<p>At each location, the following extensions are tried in order:
-<code>.jpg</code>, <code>.png</code>, <code>.dds</code>,
-<code>.tga</code>, <code>.bmp</code>, <code>.dib</code>. The first match
-found is used. If the current preset's directory is the same as one of
-the earlier paths, it is skipped to avoid redundant lookups.</p>
+<p>The extensions <code>.jpg</code>, <code>.png</code>,
+<code>.dds</code>, <code>.tga</code>, <code>.bmp</code> and
+<code>.dib</code> are tried in that order, and each extension is looked
+for in every location before the next extension is tried, so a
+<code>.jpg</code> in a later location wins over a <code>.png</code> in
+an earlier one. If the current preset's directory is the same as one of
+the earlier paths, it is skipped to avoid redundant lookups. Sprite
+images named by presets are looked up in
+<code>milkdrop2\textures\</code>, then
+<code>milkdrop2\sprites\</code>.</p>
 <h2 id="built-in-textures">Built-in Textures</h2>
 <p>These textures are always available to presets. They are generated
-procedurally at startup and don't require files on disk.</p>
+procedurally when graphics resources are created and don't require files
+on disk.</p>
 <h3 id="2d-noise-textures">2D Noise Textures</h3>
 <table>
 <thead>
@@ -166,7 +180,7 @@ procedurally at startup and don't require files on disk.</p>
 <tr>
 <td><code>noise_lq</code></td>
 <td>256×256</td>
-<td>Low-quality noise (bilinear interpolation)</td>
+<td>Low-quality noise (unsmoothed random values)</td>
 </tr>
 <tr>
 <td><code>noise_lq_lite</code></td>
@@ -176,15 +190,26 @@ procedurally at startup and don't require files on disk.</p>
 <tr>
 <td><code>noise_mq</code></td>
 <td>256×256</td>
-<td>Mid-quality noise (4× cubic interpolation)</td>
+<td>Mid-quality noise (cubic interpolation every 4 texels)</td>
 </tr>
 <tr>
 <td><code>noise_hq</code></td>
 <td>256×256</td>
-<td>High-quality noise (8× cubic interpolation)</td>
+<td>High-quality noise (cubic interpolation every 8 texels)</td>
+</tr>
+<tr>
+<td><code>noise_lq_st</code></td>
+<td>256×256</td>
+<td>Shadertoy-style noise: uniform full-range RGBA, no smoothing, the
+same every run (the Shadertoy <code>Noise</code> channel; declare
+<code>sampler2D sampler_noise_lq_st;</code> to use it in a MilkDrop
+shader)</td>
 </tr>
 </tbody>
 </table>
+<p>All 2D noise textures have a full box-filtered mip chain, like the
+mipmaps Direct3D 9 generated for them, and never change after
+creation.</p>
 <h3 id="3d-volume-textures">3D Volume Textures</h3>
 <table>
 <thead>
@@ -198,17 +223,19 @@ procedurally at startup and don't require files on disk.</p>
 <tr>
 <td><code>noisevol_lq</code></td>
 <td>32×32×32</td>
-<td>Low-quality 3D noise volume</td>
+<td>Low-quality 3D noise volume (unsmoothed)</td>
 </tr>
 <tr>
 <td><code>noisevol_hq</code></td>
 <td>32×32×32</td>
-<td>High-quality 3D noise volume (4× cubic interpolation)</td>
+<td>High-quality 3D noise volume (cubic interpolation every 4
+texels)</td>
 </tr>
 </tbody>
 </table>
 <p>Volume textures are sampled with <code>tex3D()</code> in shader code
-and are useful for smooth, organic 3D noise effects.</p>
+and are useful for smooth, organic 3D noise effects. They have a single
+mip level, as in Direct3D 9.</p>
 <h3 id="blur-textures">Blur Textures</h3>
 <table>
 <thead>
@@ -232,8 +259,11 @@ and are useful for smooth, organic 3D noise effects.</p>
 </tr>
 </tbody>
 </table>
-<p>Up to 6 blur layers are available. These provide Gaussian-blurred
-versions of the current frame at decreasing resolutions.</p>
+<p>Each blur level is rendered in two passes (horizontal, then vertical)
+into its own pair of textures, six in all. These provide
+Gaussian-blurred versions of the previous frame (the same image
+<code>main</code> samples) at decreasing resolutions; only the levels a
+current shader samples are rendered.</p>
 <h3 id="frame-textures">Frame Textures</h3>
 <table>
 <thead>
@@ -256,9 +286,11 @@ frame for feedback effects, trails, and motion blur.</p>
 naming convention:</p>
 <pre><code>sampler_rand05             — random texture from slot 5
 sampler_rand05_smalltiled  — random texture with &quot;smalltiled&quot; prefix filter</code></pre>
-<p>The number after <code>rand</code> identifies a slot. Each slot picks
-a random file independently. The optional suffix filters files by
-filename prefix.</p>
+<p>The number after <code>rand</code> (<code>00</code>–<code>15</code>)
+identifies a slot. Each slot picks a random file from
+<code>milkdrop2\textures\</code> independently, and repeated references
+to a slot reuse its pick. The optional suffix filters files by filename
+prefix.</p>
 <h2 id="sampler-options-preset-authors">Sampler Options (Preset
 Authors)</h2>
 <p>Preset shaders declare texture samplers with an optional two-letter
@@ -305,8 +337,9 @@ sampler2D sampler_pc_lut;     // point + clamp (color lookup table)
 sampler2D sampler_clouds;     // no prefix = bilinear + wrap (default)</code></pre>
 <h2 id="texture-cache">Texture Cache</h2>
 <p><code>foo_vis_milk2</code> keeps loaded textures in a GPU memory
-cache to avoid reloading the same file repeatedly. The cache size is
-configurable:</p>
+cache to avoid reloading the same file repeatedly. Configure its byte
+budget through <strong>Max. video memory</strong> on the <strong>File
+&gt; Preferences &gt; Visualizations &gt; MilkDrop</strong> page:</p>
 <table>
 <thead>
 <tr>
@@ -317,20 +350,47 @@ configurable:</p>
 </thead>
 <tbody>
 <tr>
-<td>Max cached images</td>
-<td>32</td>
-<td>Maximum number of cached texture images</td>
-</tr>
-<tr>
-<td>Max cached bytes</td>
-<td>—</td>
-<td>Memory limit for the texture cache</td>
+<td>Max. video memory</td>
+<td>16 MB</td>
+<td>Texture-cache byte budget (0–2 GB)</td>
 </tr>
 </tbody>
 </table>
-<p>When the cache is full, older textures from previous presets are
-evicted. They are reloaded automatically if a future preset needs
-them.</p>
+<p>There is no user-configurable image-count limit; the component uses
+an internal cap of 2048 images. When the cache is full, older textures
+from previous presets are evicted. They are reloaded automatically if a
+future preset needs them.</p>
+<p>This image cache is separate from the compiled shader cache and from
+the feedback render targets controlled by <strong>Texture size</strong>.
+The configured texture-size mode is preserved when graphics resources
+are recreated; Auto modes recalculate for the current window.</p>
+<p>With <strong>Optimize memory</strong> enabled in Advanced
+Preferences, panels that remain hidden and stop rendering release
+graphics resources after 7.5 seconds. Resources are recreated when
+needed, so returning to a panel can require textures to be loaded
+again.</p>
+<h2 id="missing-textures">Missing Textures</h2>
+<p>If a requested texture cannot be loaded, the visualizer reports its
+name and the attempted extensions. Shader resource binding continues for
+the remaining textures and constants instead of abandoning the whole
+shader. The preset may therefore run with missing visual elements.</p>
+<p>Check the search paths and filename extensions above, and install any
+texture pack supplied with the preset collection. If on-screen
+diagnostics are disabled, temporarily turn <strong>Suppress all errors
+and warnings</strong> off while troubleshooting.</p>
+<h2 id="shadertoy-channels">Shadertoy Channels</h2>
+<p>Shadertoy <code>.milk3</code> presets use their own channel bindings
+and sampler options. Image channels search
+<code>milkdrop2\textures\</code>, then <code>milkdrop2\sprites\</code>;
+extensionless names try <code>.png</code>, <code>.jpg</code>,
+<code>.jpeg</code>, <code>.bmp</code>, and <code>.dds</code>. Images are
+vertically flipped by default unless the binding disables it.</p>
+<p>The engine also provides uniform 2D noise (<code>noise_lq_st</code>,
+with mipmaps), deterministic gray/RGBA 3D noise, DDS cubemaps, audio,
+keyboard, and feedback-buffer channels. These bindings are distinct from
+MilkDrop's <code>sampler_*</code> names. See the <a
+href="manual.html#channel-bindings">Shadertoy format reference</a> for
+details.</p>
 <h2 id="tips">Tips</h2>
 <ul>
 <li><strong>Keep textures small.</strong> 256×256 or 512×512 is ideal

@@ -29,6 +29,7 @@
 <body>
 <nav class="doc-nav" aria-label="Documentation navigation">
   <a href="index.html">Home</a>
+  <a href="highlights.html">Highlights</a>
   <a href="install.html">Install</a>
   <a href="manual.html">Manual</a>
   <a href="presets.html">Presets</a>
@@ -104,13 +105,21 @@ retained-mode text manager.</li>
 discrete GPU) selection, high-DPI awareness, and multi-monitor
 enumeration with fullscreen spanning.</li>
 <li><strong>HDR output</strong> — an opt-in FP16
-(<code>R16G16B16A16_FLOAT</code>) presentation path with HDR10 display
-detection and swap chain color-space negotiation; a final pass
-linearizes the composited frame — MilkDrop output and overlaid text
-alike — and encodes it for the display as either <strong>scRGB</strong>
-linear or <strong>HDR10</strong> (Rec.2020 + ST.2084 PQ,
-<code>R10G10B10A2_UNORM</code>), so highlights above SDR white bloom
-brighter.</li>
+(<code>R16G16B16A16_FLOAT</code>) <strong>scRGB</strong> presentation
+path with HDR10 display detection (<code>IDXGIOutput6</code>) and
+swap-chain color-space negotiation. A final pass linearizes the
+composited frame, including text, follows Windows' per-display
+<strong>SDR content brightness</strong> (200-nit fallback) or a fixed
+<strong>HDR paper white</strong> (80–480 nits), and soft-compresses
+highlights toward the display peak. (The tone-map stage also carries a
+Rec.2020 + ST.2084 PQ path for native HDR10 signalling.)</li>
+<li><strong>Display-paced rendering</strong> — a dedicated render
+thread, registered with MMCSS, wakes just after each display refresh, so
+frames advance by whole refreshes: maximum frame rates within 0.5% of a
+whole number of refreshes lock to it, missed frames are skipped instead
+of drawn in a burst, and frame times follow when frames reach the
+screen. Refresh timing comes from the window's own monitor; hidden
+panels are polled every 200 ms and occluded windows skip drawing.</li>
 <li>Optional <strong>shader bytecode cache</strong> for faster preset
 loading on subsequent runs, with clear-on-exit control.</li>
 <li><strong>Device-lost recovery</strong> with correct DPI/scaling
@@ -127,20 +136,29 @@ Compatibility and Automatic Shader Fixes</h2>
 original packs, BeatDrop collection, etc.), and additionally accepts the
 MilkDrop 3 <code>.milk2</code> format with all its features and
 additional sprite blend modes.</li>
-<li>Automatic <strong>DX9→DX11 shader fixes</strong> applied on load so
-older presets work without user modifications:
+<li>Automatic <strong>DX9-&gt;DX11 shader fixes</strong> applied on load
+so older presets work without user modifications:
 <ul>
 <li>IEEE 754 safe intrinsics for <code>normalize(0)</code>,
-<code>sqrt(negative)</code>, <code>log(x&lt;=0)</code>,
-<code>tan()</code> poles, <code>pow(negative, frac)</code>,
+<code>sqrt</code>/<code>rsqrt</code> of negatives,
+<code>log</code>/<code>log2</code>/<code>log10</code> (sign ignored, as
+DirectX 9's <code>log</code> did), <code>tan()</code> poles,
+<code>pow(negative, y)</code> (signed for the constant exponents 3, 5,
+−1 and −3 that DirectX 9's compiler expanded),
 <code>asin()</code>/<code>acos()</code> out of range,
-<code>atan2(0,0)</code>, and division by zero — preventing NaN
-propagation through the feedback loop.</li>
+<code>atan2(0,0)</code>, and division by zero (integer division kept
+integer) — preventing NaN propagation through the feedback loop.
+Verified against the Direct3D 9 instruction reference, the D3DX9
+compiler's output and projectM's hardware tests.</li>
 <li>HLSL language fixes: bool-to-int l-value casts, implicit
 double-to-float narrowing, self-shadowing variables, user variables
 shadowing HLSL built-ins, matrix multiplication order, and macro
 collision auto-<code>#undef</code>.</li>
 </ul></li>
+<li><strong>Direct3D 9 rendering details reproduced</strong>: aliased
+one-pixel lines, blur sampling offsets (including edge darkening), the
+composite shader reading the previous frame that the blur textures come
+from, the center-darkening alpha, and box-filtered noise mipmaps.</li>
 <li><strong>Backwards-compatibility shader flag</strong> plus Shader
 Model 4.0 profile promotion so legacy DirectX 9-era HLSL syntax is
 accepted.</li>
@@ -148,15 +166,22 @@ accepted.</li>
 shader compile warnings as errors"</strong> for preset development and
 debugging.</li>
 <li>One-shot <strong>shader source and disassembly dumps</strong> for
-authoring and troubleshooting.</li>
+authoring and troubleshooting, and shader compile errors that keep the
+preset's line numbers and name the preset being loaded.</li>
 </ul>
 <h2 id="expression-evaluation">Expression Evaluation</h2>
 <ul>
 <li>Uses <strong><a
-href="https://github.com/projectM-visualizer/projectm-eval">projectM
-EEL</a></strong> as the default expression evaluator.</li>
-<li>Original <strong>NS-EEL2</strong> kept as a build-time-only
-alternative (not linked in shipping builds).</li>
+href="https://www.cockos.com/EEL2/">NS-EEL2</a></strong> as the
+expression evaluator in shipping builds, with <strong>EEL1
+compatibility</strong> for legacy preset equations.</li>
+<li>Preserves fractional <strong><code>rand()</code></strong> results
+for MilkDrop compatibility; <strong>projectM EEL</strong> remains a
+build-time alternative.</li>
+<li>BeatDrop's <strong><code>sound(first, end)</code></strong> function
+sums the analysis spectrum over a range of bins.</li>
+<li>Custom sprite code runs <strong>once per frame</strong>, as in
+MilkDrop 2.25c, and sprites that set <code>done</code> are removed.</li>
 </ul>
 <h2 id="audio">Audio</h2>
 <ul>
@@ -175,6 +200,11 @@ audio-reactive shaders.</li>
 <li><strong>Smoothed</strong>
 <code>bass</code>/<code>mid</code>/<code>treble</code>/<code>volume</code>
 bands exposed to shaders.</li>
+<li><strong>Frame-rate-independent FFT smoothing</strong>, with
+independent RMS state per visualization instance; every frame analyzes
+the newest audio over a fixed 13 ms (576 samples at 44.1 kHz) window,
+resampled from any stream rate, so waveforms and bands look the same at
+any sample rate.</li>
 </ul>
 <h2 id="shader-variables-and-accessors">Shader Variables and
 Accessors</h2>
@@ -186,6 +216,10 @@ from <strong><code>q1</code>–<code>q32</code></strong> to
 <li><strong>Mouse</strong> input in shaders — position
 (<code>mouse</code>, <code>mouse_x</code>, <code>mouse_y</code>), hold,
 and click.</li>
+<li><strong>Game controller</strong> input via DirectXTK
+<code>GamePad</code> on Windows.Gaming.Input — sticks, triggers and
+buttons as <code>pad_*</code> EEL variables and shader macros (x86, x64,
+ARM64, ARM64EC), with sample fly-camera presets.</li>
 <li><strong>System date/time</strong> uniforms — <code>year</code>,
 <code>month</code>, <code>day</code>, <code>weekday</code>,
 <code>hour</code>, <code>minute</code>, <code>second</code>, and total
@@ -195,9 +229,11 @@ seconds.</li>
 with a built-in <code>shiftHSV()</code> helper.</li>
 <li>Visualization <strong>intensity/shift/version</strong> and
 <strong>gamma/echo</strong> constants.</li>
-<li>Broad <strong>compatibility aliases</strong> matching MilkDrop 3,
-BeatDrop, Milkwave, and MDropDX12 (e.g.
-<code>sysTime</code>/<code>sysDate</code>, <code>get_fft*</code>,
+<li>Broad <strong>compatibility aliases</strong> for shaders written for
+MilkDrop 3, BeatDrop, Milkwave, and MDropDX12 (e.g.
+<code>sysTime</code>/<code>sysDate</code> from MilkDrop
+3/BeatDrop/Milkwave; <code>idate*</code>, <code>sampler_audio</code> and
+<code>_fftParams</code> from MDropDX12; <code>get_fft*</code>,
 <code>texture2D()</code>, <code>SAMPLER2D</code>,
 <code>texCUBE()</code>).</li>
 </ul>
@@ -209,6 +245,14 @@ ARM64EC</strong>.</li>
 <strong>Default UI</strong> and <strong>Columns UI</strong>.</li>
 <li>Configuration lives in <strong>foobar2000 preferences</strong>
 (basic + advanced pages) instead of <code>.ini</code> files.</li>
+<li>Optional <strong>Optimize memory</strong> setting releases graphics
+resources after a panel remains hidden for 7.5 seconds and recreates
+them when needed.</li>
+<li><strong>Screen reader support</strong> — the Preferences page, font
+dialog, preset editor, preset browser and picker, schedule editor,
+annotations and hotkey dialogs name their lists and controls for NVDA,
+Narrator and other MSAA/UI Automation clients, and the preset browser's
+lock and order status are keyboard-accessible buttons.</li>
 <li><strong>Linux support via Wine/Proton</strong> (e.g., SteamOS): an
 exception firewall around the window procedure and render loop degrades
 gracefully to a skipped frame instead of crashing, broader device-lost
@@ -238,6 +282,9 @@ the refresh rate, cooperates with the Desktop Window Manager, and keeps
 placement, styles, owner, and live render state are captured on entry
 and restored on exit back to the originating box, adapting to any layout
 resize that happened meanwhile.</li>
+<li><strong>Flicker-free transitions</strong> — one fullscreen path for
+Default UI and Columns UI; the render thread resizes the swap chain and
+draws the first frame at the new size while the window is cloaked.</li>
 <li><strong>Popup decoupling</strong> — reparents and restyles the popup
 host so the fullscreen window becomes independent of the main window and
 appears correctly in the Task Switcher and Task View.</li>
@@ -294,9 +341,12 @@ descriptions.</li>
 <h2 id="presets-sprites-and-text">Presets, Sprites, and Text</h2>
 <ul>
 <li>Preset <strong>load dialog</strong>,
-<strong>random/sequential</strong> ordering, <strong>64-deep
+<strong>random/sequential</strong> ordering (random picks never
+immediately repeat the running preset), <strong>64-deep
 history</strong>, <strong>preset lock</strong>, and <strong>per-preset
-ratings</strong> (rating-weighted random selection).</li>
+ratings</strong> (rating-weighted random selection); presets deleted
+from the on-screen load dialog or with the delete-current-preset
+shortcut go to the <strong>Recycle Bin</strong>.</li>
 <li><strong>Mashup</strong> mode — combine warp, comp, and base from
 three different presets live.</li>
 <li><strong>18 transition blend patterns</strong> (fade,
@@ -304,11 +354,29 @@ directional/checkerboard wipe, plasma, radial, clock, spiral, rhombus,
 curtain, bubble, and more) plus beat-driven hard cuts.</li>
 <li><strong>Preset schedule</strong> and <strong>preset picker</strong>
 dialogs.</li>
+<li><strong>Preset editor window</strong> — a Scintilla-based editor
+with EEL2, HLSL and GLSL syntax highlighting for the code, shaders,
+parameters and sprites of <code>.milk</code>, <code>.milk2</code>
+(including the blend) and <code>.milk3</code> presets, opened from
+<strong>Edit Preset...</strong> or the on-screen edit menu. It checks
+code as you type, shows line, column, size and errors in a status bar
+(pointing at the first statement EEL1 compatibility skips), supports
+rectangular and multiple selections and DirectWrite font ligatures,
+creates new <code>.milk</code>/<code>.milk3</code> presets from
+templates, and keeps the preset locked while open.</li>
 <li><strong>Preset annotations</strong> with a dedicated annotator
-dialog (persisted to the SQLite store <code>milk2_tag.db</code>).</li>
+dialog (persisted to the SQLite store <code>milk2_tag.db</code>);
+presets annotated as skip or broken are left out of rotation, and shader
+compile errors are recorded with the preset.</li>
 <li><strong>Recursive subdirectory</strong> preset scanning;
 configurable preset directory with <code>%fb2k_profile_path%</code> and
 environment-variable expansion.</li>
+<li><strong>Per-panel preset directory and last-preset restore</strong>,
+plus quick initial selection without waiting for the full rating scan in
+non-recursive, unscheduled libraries.</li>
+<li><strong>Preset browser</strong> with multi-word filtering,
+switch-on-select previews, current-preset highlighting, and clickable
+lock/order status buttons.</li>
 <li><strong>Sprites</strong> (image overlays with blend modes),
 <strong>custom messages</strong>, <strong>song-title
 animations</strong>, and drag-and-drop of
@@ -317,11 +385,19 @@ animations</strong>, and drag-and-drop of
 sprites (PNG, JPEG, DDS, BMP, TGA, TIFF, WebP, GIF, AVIF).</li>
 <li>Album-art <strong>cover sprite</strong> driven by foobar2000
 metadata and refreshed via remote signal.</li>
-<li><strong>Screenshot capture</strong> to PNG (through <em>Print
-Screen</em> / <em>CTRL+F12</em> / <em>CTRL+Left Click</em> / remote
-command).</li>
+<li><strong>Screenshot capture</strong> — <strong>PNG</strong> in SDR
+and <strong>JPEG XR</strong> (<code>.jxr</code>, FP16 scRGB) when HDR
+output is active (through <em>Print Screen</em> / <em>CTRL+F12</em> /
+<em>CTRL+Left Click</em> / remote command).</li>
 <li><strong>Font picker with live preview</strong> — the font-selection
 combo boxes render each face in its own typeface.</li>
+<li><strong>Two-line song-title animations</strong> using
+<code>$crlf()</code> in the title format, with equal-sized lines;
+song-title and custom-message overlays also render over Shadertoy
+presets.</li>
+<li><strong>Custom-message animation keys</strong> from Milkwave in
+<code>milk2_msg.ini</code>: fade-out, burn time, movement from a start
+position with easing, shadow offset, and a background box.</li>
 </ul>
 <h2 id="shadertoy-subsystem">Shadertoy Subsystem</h2>
 <ul>
@@ -352,6 +428,15 @@ pass to the screen.</li>
 spectrum with decaying-peak normalization, row 1 = waveform) bound as an
 <code>iChannel</code>, so imported shaders react to foobar2000
 audio.</li>
+<li><strong>Keyboard channel</strong> — a 256×3 key-state texture for
+interactive shaders, with <strong>ALT+S</strong> to return ordinary
+shortcuts to MilkDrop.</li>
+<li><strong>Texture channels</strong> — Shadertoy-style uniform RGBA
+noise (with mipmaps), deterministic gray/RGBA 3D noise volumes, DDS
+cubemaps and image files.</li>
+<li><strong>GLSL compile errors</strong> name the source (for example
+<code>common</code>, <code>buffer_a</code> or <code>image</code>) and
+keep the GLSL line numbers.</li>
 <li><strong>Load and import paths</strong>: <code>.milk3</code> from the
 preset directory plus <strong>drag-and-drop</strong> of
 <code>.milk3</code> / <code>.glsl</code> / <code>.frag</code> /
@@ -367,19 +452,39 @@ visualization instance:
 <code>\\.\pipe\Milkwave_&lt;foobar2000 PID&gt;_&lt;instance ID&gt;</code>,
 enabling PID-based discovery and duplex control with no hidden
 windows.</li>
-<li>Incoming commands include preset next/previous, screenshot capture,
-fullscreen toggle, cover refresh, clear texts/sprites, custom message
-injection, text/virtual-key input, preset lock/unlock, and a
-<code>STATE</code> broadcast (<code>PRESET=...</code>,
-<code>SETTINGS=...</code>, <code>PROFILE=...</code>).</li>
+<li>Pipe access is restricted to the <strong>current Windows user and
+SYSTEM</strong>, and network clients are rejected.</li>
+<li><strong>Hardened pipe server</strong>: a pool of listening instances
+(first instance reserved with
+<code>FILE_FLAG_FIRST_PIPE_INSTANCE</code>), reference-counted client
+contexts, reassembly of messages split across reads, and limits on
+message size (65,536 characters) and queued messages (64). The command
+parser rejects network/device preset paths, out-of-range virtual keys
+and oversized <code>SEND=</code> text, and has a libFuzzer +
+AddressSanitizer harness (<code>tools\fuzz</code>).</li>
+<li>Incoming commands include preset next/previous, loading a preset by
+path (<code>PRESET=&lt;path&gt;</code>), screenshot capture, fullscreen
+toggle, cover refresh, clear texts/sprites, custom message injection,
+text/virtual-key input, preset lock/unlock, and a <code>STATE</code>
+request answered with <code>PRESET=&lt;path&gt;</code>,
+<code>SETTINGS|LOCKED=…|RANDOM=…|FTIMEBETWEENPRESETS=…</code>, and
+<code>PROFILE=&lt;path&gt;</code>.</li>
 <li><strong>Standalone Remote application</strong> (adapted Milkwave
-Remote and upgraded to .NET 10) to drive the component over the pipe;
-because the endpoint is Milkwave-compatible, the original Milkwave
-Remote may also work.</li>
+Remote and upgraded to .NET 10) to drive the component over the pipe.
+The stock Milkwave Remote does <strong>not</strong> discover the
+component: it expects pipes named <code>Milkwave_&lt;PID&gt;</code> and
+cannot parse the added <code>_&lt;instance ID&gt;</code> suffix.
+Visualizer differences are described by a protocol profile, so the
+foo_vis_milk2 and Milkwave variants share one code path.</li>
 </ul>
 <h2 id="engineering-and-developer-experience">Engineering and Developer
 Experience</h2>
 <ul>
+<li><strong>Built-in shader sources</strong>: <code>include.fx</code>
+and the default warp, composite and blur shaders are compiled into the
+component (and the standalone) instead of being shipped and copied into
+the profile at every update; an advanced setting uses edited copies from
+<code>milkdrop2\data\</code> instead.</li>
 <li><code>vis_milk2</code> modernized to <strong>C++20</strong>; builds
 clean under <strong><code>/W4 /WX</code></strong> with no
 exclusions.</li>
@@ -392,8 +497,8 @@ functionality removed.</li>
 <strong>STL</strong> equivalents.</li>
 <li><strong>PCH + multiprocessor</strong> compilation for fast builds;
 external libraries (foobar2000 SDK, Columns UI SDK, NS-EEL2, projectM
-EEL, DirectXTK, CSV parser, JSON, SQLite, Spout) refactored into their
-own Visual Studio projects, with an <strong>automated setup
+EEL, DirectXTK, CSV parser, JSON, SQLite, Spout, Scintilla) refactored
+into their own Visual Studio projects, with an <strong>automated setup
 script</strong> and patches that fetch, integrate, and wire each
 dependency into the solution.</li>
 <li><strong>CI pipeline</strong> (GitHub Actions), a minimal
@@ -407,10 +512,6 @@ SQLite, Spout).</li>
 (architecture, manual, presets, textures, resources, building,
 testing).</li>
 </ul>
-<!--## Under Active Development
-
-- **Configurable HDR paper-white** — exposing the HDR tone-map paper-white/brightness level as a user preference (currently a fixed 200-nit constant).-->
-
 <h2 id="acknowledgements">Acknowledgements</h2>
 <p>Thank you to everyone in the <a
 href="https://hydrogenaudio.org/index.php/board,33.0.html">HydrogenAudio
@@ -428,6 +529,8 @@ href="https://github.com/OfficialIncubo/BeatDrop-Music-Visualizer">BeatDrop</a><
 href="https://github.com/IkeC/Milkwave">Milkwave</a></li>
 <li>Shein for <a
 href="https://github.com/shanevbg/MDropDX12">MDropDX12</a></li>
+<li>MilkDrop2077 for <a
+href="https://github.com/milkdrop2077/MilkDrop3">MilkDrop 3</a></li>
 <li>All the preset authors</li>
 </ul>
 <footer class="doc-footer">

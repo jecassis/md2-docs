@@ -94,6 +94,7 @@
 <body>
 <nav class="doc-nav" aria-label="Documentation navigation">
   <a href="index.html">Home</a>
+  <a href="highlights.html">Highlights</a>
   <a href="install.html">Install</a>
   <a href="manual.html">Manual</a>
   <a href="presets.html">Presets</a>
@@ -130,6 +131,8 @@ Playback</a></li>
 <li><a href="#general" id="toc-general">General</a></li>
 <li><a href="#transparency-tuning"
 id="toc-transparency-tuning">Transparency Tuning</a></li>
+<li><a href="#transparency-context-menu"
+id="toc-transparency-context-menu">Transparency Context Menu</a></li>
 <li><a href="#rebindable-shortcut-editor"
 id="toc-rebindable-shortcut-editor">Rebindable Shortcut Editor</a></li>
 </ul></li>
@@ -140,6 +143,8 @@ id="toc-mouse-and-context-menu">Mouse and Context Menu</a>
 and Drop</a></li>
 <li><a href="#touch-and-pen-gestures"
 id="toc-touch-and-pen-gestures">Touch and Pen Gestures</a></li>
+<li><a href="#game-controllers" id="toc-game-controllers">Game
+Controllers</a></li>
 <li><a href="#context-menu-commands"
 id="toc-context-menu-commands">Context Menu Commands</a></li>
 </ul></li>
@@ -158,8 +163,8 @@ id="toc-graphics-and-rendering">Graphics and Rendering</a></li>
 <li><a href="#image-cache-and-audio-analysis"
 id="toc-image-cache-and-audio-analysis">Image Cache and Audio
 Analysis</a></li>
-<li><a href="#windowed-mode" id="toc-windowed-mode">Windowed
-Mode</a></li>
+<li><a href="#frame-rate-and-display"
+id="toc-frame-rate-and-display">Frame Rate and Display</a></li>
 <li><a href="#miscellaneous"
 id="toc-miscellaneous">Miscellaneous</a></li>
 <li><a href="#fonts" id="toc-fonts">Fonts</a></li>
@@ -190,7 +195,12 @@ Editing</a></li>
 Scheduling</a></li>
 </ul></li>
 <li><a href="#shadertoy-presets" id="toc-shadertoy-presets">Shadertoy
-Presets</a></li>
+Presets</a>
+<ul>
+<li><a href="#foo_vis_milk2-milk3-file-format"
+id="toc-foo_vis_milk2-milk3-file-format"><code>foo_vis_milk2</code>
+<code>.milk3</code> File Format</a></li>
+</ul></li>
 <li><a href="#audio" id="toc-audio">Audio</a>
 <ul>
 <li><a href="#multichannel-mixing"
@@ -258,6 +268,26 @@ id="toc-read-only-variables-1">Read-Only Variables</a></li>
 id="toc-readwrite-variables-1">Read/Write Variables</a></li>
 </ul></li>
 <li><a href="#ipc" id="toc-ipc">IPC</a></li>
+<li><a href="#configuration-guids"
+id="toc-configuration-guids">Configuration GUIDs</a>
+<ul>
+<li><a href="#component-registration"
+id="toc-component-registration">Component Registration</a></li>
+<li><a href="#settings-controlled-in-preferences-page"
+id="toc-settings-controlled-in-preferences-page">Settings Controlled in
+Preferences Page</a></li>
+<li><a href="#settings-controlled-in-advanced-preferences"
+id="toc-settings-controlled-in-advanced-preferences">Settings Controlled
+in Advanced Preferences</a></li>
+<li><a href="#settings-controlled-in-the-preset-editor-options-dialog"
+id="toc-settings-controlled-in-the-preset-editor-options-dialog">Settings
+Controlled in the Preset Editor Options Dialog</a></li>
+<li><a href="#state-settings-saved-on-close-and-restored-on-launch"
+id="toc-state-settings-saved-on-close-and-restored-on-launch">State
+Settings Saved on Close and Restored on Launch</a></li>
+<li><a href="#derived-or-hidden-settings"
+id="toc-derived-or-hidden-settings">Derived or Hidden Settings</a></li>
+</ul></li>
 <li><a href="#files-and-directories"
 id="toc-files-and-directories">Files and Directories</a></li>
 </ul></li>
@@ -282,8 +312,11 @@ Releases</a>.</li>
 &gt; Preferences &gt; Components &gt; Install...</strong></li>
 <li>Restart foobar2000 when prompted.</li>
 <li>The visualizer appears as a panel in the Default UI or Columns UI
-layout. Right-click a panel and select <strong>Visualizations &gt;
-MilkDrop 2</strong> to add it.</li>
+layout. In Default UI, enable <strong>View &gt; Layout &gt; Enable
+layout editing mode</strong>, right-click a panel and select
+<strong>Visualizations &gt; MilkDrop</strong>; in Columns UI, add the
+<strong>MilkDrop</strong> panel from the <strong>Visualisations</strong>
+category.</li>
 </ol>
 <p>Once running, the visualizer receives audio and metadata directly
 from foobar2000's playback pipeline. Play music and visuals respond
@@ -292,7 +325,8 @@ automatically.</p>
 <h2 id="system-requirements">System Requirements</h2>
 <ul>
 <li>Windows 10 or later (Windows 11 recommended)</li>
-<li>DirectX 11.1 compatible GPU</li>
+<li>DirectX 11.1 runtime and a GPU supporting Direct3D feature level
+10.0 or higher</li>
 <li>foobar2000 v2.0 or later</li>
 </ul>
 <p>Some features such as hybrid graphics, high DPI displays, and HDR may
@@ -326,13 +360,22 @@ UI)</td>
 <tr>
 <td>Transparent</td>
 <td>F10</td>
-<td>Transparent window (Default UI windowed only)</td>
+<td>Transparent Default UI pop-out window or in-place splitter
+panel</td>
 </tr>
 </tbody>
 </table>
 <p>In fullscreen, the mouse cursor auto-hides after a short period of
 inactivity within the window and reappears when the mouse moves or the
 context menu is open; it is restored when leaving fullscreen.</p>
+<p>Hidden panels stop rendering, and drawing also pauses while the
+window cannot be seen (for example, the screen is locked or the display
+is off). The optional <strong>Optimize memory</strong> advanced setting
+also releases their graphics resources after 7.5 seconds. Resources are
+recreated when the panel becomes visible or a queued command needs them;
+song-title animations queued while resources are released are discarded
+rather than replayed later. Fullscreen and active DirectComposition
+output are excluded from this hidden-panel release path.</p>
 <h2 id="keyboard-shortcuts">Keyboard Shortcuts</h2>
 <p>Note: keyboard shortcuts assume the MilkDrop visualization window is
 focused, and that foobar2000 or the operating system has not reassigned
@@ -348,11 +391,12 @@ the same key combinations as global/application hotkeys.</p>
 <tbody>
 <tr>
 <td>SPACE</td>
-<td>Random preset (soft blend)</td>
+<td>Next preset with a soft blend (random or sequential, per the current
+order; in random order, steps forward through history first)</td>
 </tr>
 <tr>
 <td>BACKSPACE</td>
-<td>Previous preset (up to 64 in history)</td>
+<td>Previous preset, instant (up to 64 in history)</td>
 </tr>
 <tr>
 <td>H</td>
@@ -360,7 +404,9 @@ the same key combinations as global/application hotkeys.</p>
 </tr>
 <tr>
 <td>R</td>
-<td>Toggle random/sequential order</td>
+<td>Toggle random/sequential order (both cases; in MilkDrop 2.25c
+uppercase <strong>R</strong> toggled Winamp's repeat mode). Turns off an
+active preset schedule instead.</td>
 </tr>
 <tr>
 <td>L</td>
@@ -372,8 +418,24 @@ the same key combinations as global/application hotkeys.</p>
 third</td>
 </tr>
 <tr>
+<td>D</td>
+<td>Cycle warp/composite shader locks (composite / warp / both /
+none)</td>
+</tr>
+<tr>
 <td>INSERT</td>
 <td>Rename the selected preset in the load dialog</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td>Move the selected preset to the Recycle Bin in the load dialog,
+after confirming with <strong>Y</strong></td>
+</tr>
+<tr>
+<td>CTRL+SHIFT+DELETE</td>
+<td>Move the running preset to the Recycle Bin immediately, without
+confirmation (only when it is in the current preset list). In sprite
+mode (after <strong>K</strong>) it clears all sprites instead</td>
 </tr>
 <tr>
 <td>SCROLL LOCK</td>
@@ -466,7 +528,7 @@ Presets Only)</h3>
 <td>Scale second graphics layer down / up</td>
 </tr>
 <tr>
-<td>F</td>
+<td>f / F</td>
 <td>Flip second graphics layer (4 orientations)</td>
 </tr>
 </tbody>
@@ -497,6 +559,10 @@ compile</td>
 <td>CTRL+D</td>
 <td>Arm one-shot shader source dump for next warp/comp shader
 compile</td>
+</tr>
+<tr>
+<td>ALT+S</td>
+<td>Toggle Shadertoy keyboard input when the running preset uses it</td>
 </tr>
 </tbody>
 </table>
@@ -539,7 +605,7 @@ compile</td>
 </tr>
 <tr>
 <td>F9</td>
-<td>Shader help</td>
+<td>Shader help (in the shader editor)</td>
 </tr>
 </tbody>
 </table>
@@ -633,7 +699,7 @@ compile</td>
 </tr>
 <tr>
 <td>u / U</td>
-<td>Toggle shuffle forward / back</td>
+<td>Cycle playback order forward / back</td>
 </tr>
 <tr>
 <td>P</td>
@@ -641,7 +707,7 @@ compile</td>
 </tr>
 <tr>
 <td>UP / DOWN</td>
-<td>Volume up / down</td>
+<td>Volume up / down (one step per key press or repeat)</td>
 </tr>
 <tr>
 <td>LEFT / RIGHT</td>
@@ -664,7 +730,8 @@ compile</td>
 <tbody>
 <tr>
 <td>ESC</td>
-<td>Toggle interactive mode or exit fullscreen</td>
+<td>Close the playlist, load menu, preset editing menu, mashup menu or
+help screen; otherwise exit fullscreen</td>
 </tr>
 <tr>
 <td>ALT+ENTER</td>
@@ -675,22 +742,56 @@ compile</td>
 <td>Launch preferences</td>
 </tr>
 <tr>
+<td>F10</td>
+<td>Toggle transparency (see <a
+href="#transparency-context-menu">Transparency Context Menu</a>)</td>
+</tr>
+<tr>
+<td>M</td>
+<td>Show/hide the preset editing menu (not for Shadertoy presets)</td>
+</tr>
+<tr>
+<td>S</td>
+<td>Save the running preset as a new file</td>
+</tr>
+<tr>
+<td>N</td>
+<td>Cycle the debug monitor (Off, 1, 2, 3)</td>
+</tr>
+<tr>
+<td>ALT+UP / ALT+DOWN</td>
+<td>Increase / decrease beat sensitivity (when <strong>Control audio
+sensitivity</strong> is on)</td>
+</tr>
+<tr>
+<td>CTRL+B</td>
+<td>Open the <strong>Preset Browser</strong> dialog (only with
+rebindable shortcuts and <strong>Enable preset browser</strong> on)</td>
+</tr>
+<tr>
 <td>CTRL+R</td>
-<td>Reset preset timer to zero</td>
+<td>Reset the animation time (<code>time</code>) and the preset timer
+(<code>progress</code>) to zero</td>
 </tr>
 <tr>
 <td>PRINT SCREEN / CTRL+F12 / CTRL+Left Click</td>
-<td>Screenshot (PNG)</td>
+<td>Screenshot (PNG in SDR or JPEG XR in HDR)</td>
 </tr>
 </tbody>
 </table>
 <h3 id="transparency-tuning">Transparency Tuning</h3>
 <p>These shortcuts fine-tune the per-pixel transparency used by the
-<strong>Transparent</strong> window mode (F10, Default UI windowed
-only). They only have a visible effect while transparency is active,
-they persist across sessions, and they work whether or not rebindable
-keyboard shortcuts are enabled (when enabled, they can be reassigned in
-the shortcut editor).</p>
+<strong>Transparent</strong> window mode (F10) in both the Default UI
+pop-out window and splitter panels. They only work while transparency is
+active; otherwise CTRL+UP and CTRL+DOWN set the <code>ctrlup</code> and
+<code>ctrldn</code> preset variables, as they do without rebindable
+shortcuts. The settings are saved <strong>per instance</strong> (each
+pop-out window or panel keeps its own key strength, opacity floor and
+amount), and they work whether or not rebindable keyboard shortcuts are
+enabled (when enabled, they can be reassigned in the shortcut editor). A
+splitter panel also remembers whether transparency was
+<strong>on</strong> and restores it on the next launch; the pop-out
+window always starts opaque (press F10 to re-enable).</p>
 <table>
 <thead>
 <tr>
@@ -746,8 +847,42 @@ nothing from a fresh state — transparency amount is already at its
 maximum and the floor at its minimum, so they only move after the
 opposite key has been used.</li>
 </ul>
-<p>The context menu's <strong>Reset Opacity</strong> command (shown
-while transparent) restores all three values to their defaults.</p>
+<h3 id="transparency-context-menu">Transparency Context Menu</h3>
+<p>The <strong>Transparency</strong> command appears in the right-click
+context menu when <strong>Enable per-pixel window transparency</strong>
+is enabled in Advanced Preferences and MilkDrop is running in a Default
+UI pop-out window or hosted in a splitter panel (for example a Columns
+UI or JSplitter panel). A check mark indicates that transparent mode is
+active. In a pop-out window the transparent (dark/black) regions reveal
+the desktop; in a splitter panel they reveal the host panel's
+background, so a pseudo-transparency backdrop such as album art shows
+through.</p>
+<blockquote>
+<p><strong>Preset limitation:</strong> Transparency keys pixels to
+transparent by brightness in the composite (final) shader, so only
+presets that use a composite shader can be made transparent. Warp-only
+presets that do not use a composite shader stay fully opaque, and no
+backdrop (desktop or panel) shows through in either mode.</p>
+</blockquote>
+<p>While transparent mode is active, the context menu also provides:</p>
+<ul>
+<li><strong>Fill Screen</strong> — stretches the transparent window to
+the current monitor's work area (excluding the taskbar). Clear it to use
+the original pop-out window bounds. <em>(Pop-out window only.)</em></li>
+<li><strong>Bottom Window</strong> — places the transparent window below
+other windows instead of keeping it topmost, allowing it to act as a
+passive desktop watermark. <em>(Pop-out window only.)</em></li>
+<li><strong>Reset Opacity</strong> — restores key strength, opacity
+floor and transparency amount to their defaults (100%, 0%, and
+100%).</li>
+</ul>
+<p><strong>Fill Screen</strong> and <strong>Bottom Window</strong> show
+check marks when enabled and apply immediately.</p>
+<p>While transparent mode is active, <strong>Open
+Preferences...</strong>, <strong>Explore Presets</strong>,
+<strong>Explore Configuration</strong> and the dialog commands are
+disabled. Entering fullscreen turns transparency off; the window returns
+opaque when fullscreen ends.</p>
 <h3 id="rebindable-shortcut-editor">Rebindable Shortcut Editor</h3>
 <p>When <strong>Enable rebindable keyboard shortcuts</strong> is on in
 Advanced Preferences, the built-in key map can be overridden per action
@@ -766,18 +901,34 @@ actions are marked <strong>(custom)</strong>; unbound actions show
 <p>Editor controls:</p>
 <ul>
 <li><strong>New shortcut</strong> — a capture box; press the desired key
-combination (with optional Ctrl/Alt/Shift) to record it.</li>
+combination (with optional Ctrl/Alt/Shift) to record it. Backspace,
+Space, Delete, and modified Enter (for example, Alt+Enter) are captured
+like any other key.</li>
 <li><strong>Assign</strong> — bind the captured combination to the
-selected command.</li>
+selected command. Assigning a key already used by another command
+unbinds it from that command. If the box shows <strong>None</strong>,
+Assign offers to remove the selected command's shortcut.</li>
+<li><strong>Unbind</strong> — remove the selected command's shortcut so
+no key triggers it (use <strong>Reset</strong> to restore the
+default).</li>
 <li><strong>Reset</strong> — restore the selected command to its
 built-in default.</li>
 <li><strong>Reset All</strong> — restore every command to its default
 (after confirmation).</li>
 <li><strong>Close</strong> — dismiss the editor.</li>
 </ul>
-<p>Changes take effect immediately. Actions with no default binding (for
-example, opening the annotation manager or schedule editor) can be given
-a key here.</p>
+<p>Changes take effect immediately. Only commands that have a built-in
+shortcut are listed, and double-clicking a command moves focus to the
+<strong>New shortcut</strong> box. A plain printable key (without Ctrl
+or Alt) is stored as the typed character, so Shift selects a different
+character (for example, <strong>a</strong> versus <strong>A</strong>).
+Rebound shortcuts apply only when no menu, playlist or text prompt is
+open. Keys with fixed meanings (<strong>K</strong>, <strong>Y</strong>,
+<strong>S</strong>, <strong>L</strong>, <strong>M</strong>, digits and
+<code>*</code>) are not listed and keep working unless one is assigned
+to a command. In sprite mode (after <strong>K</strong>), DELETE
+combinations always act on sprites, even if a command is bound to
+them.</p>
 <h2 id="mouse-and-context-menu">Mouse and Context Menu</h2>
 <table>
 <thead>
@@ -797,8 +948,8 @@ a key here.</p>
 </tr>
 <tr>
 <td>Mouse wheel up / down</td>
-<td>Previous / next preset (blocked while preset schedule mode is
-active)</td>
+<td>Previous / next preset, instant (blocked while preset schedule mode
+is active or the preset is locked)</td>
 </tr>
 <tr>
 <td>Double left-click</td>
@@ -806,13 +957,13 @@ active)</td>
 </tr>
 <tr>
 <td>CTRL+Left Click</td>
-<td>Save screenshot (PNG)</td>
+<td>Save screenshot (PNG in SDR or JPEG XR in HDR)</td>
 </tr>
 </tbody>
 </table>
 <h3 id="file-drag-and-drop">File Drag and Drop</h3>
 <p>You can drag and drop exactly one file onto the visualization window
-at a time:</p>
+at a time (dropping is blocked while a preset schedule is active):</p>
 <ul>
 <li><code>.milk</code> or <code>.milk2</code>: loads the dropped
 preset.</li>
@@ -849,7 +1000,8 @@ rating</td>
 </tr>
 <tr>
 <td>Twist / rotate</td>
-<td>Toggle the current preset's <strong>Favorite</strong> flag</td>
+<td>Toggle the current preset's <strong>Favorite</strong> flag (requires
+<strong>Enable preset annotations</strong>)</td>
 </tr>
 <tr>
 <td>Two-finger tap</td>
@@ -862,6 +1014,15 @@ a preset schedule is active or the preset is locked)</td>
 </tr>
 </tbody>
 </table>
+<h3 id="game-controllers">Game Controllers</h3>
+<p>Presets can read an Xbox-style game controller on all supported
+architectures (x86, x64, ARM64 and ARM64EC) through the
+<code>pad_*</code> variables in per-frame/per-vertex equations and the
+<code>pad_*</code> macros in shaders (see <a
+href="presets.html#key-constants-reference">Key Constants Reference</a>
+for the full list). No additional package or runtime required. The first
+connected controller is used, and input is only read while foobar2000 is
+the foreground application.</p>
 <h3 id="context-menu-commands">Context Menu Commands</h3>
 <p>Right-clicking the visualization (or pressing the Context Menu key)
 opens a popup menu with runtime controls.</p>
@@ -879,7 +1040,8 @@ opens a popup menu with runtime controls.</p>
 </tr>
 <tr>
 <td>Next Preset</td>
-<td>Loads the next preset. Disabled while preset schedule mode is
+<td>Loads the next preset. In random order, steps forward through
+history before picking a new one. Disabled while preset schedule mode is
 active.</td>
 </tr>
 <tr>
@@ -889,8 +1051,9 @@ active.</td>
 </tr>
 <tr>
 <td>Random Preset</td>
-<td>Loads a random preset. Disabled while preset schedule mode is
-active.</td>
+<td>Loads a new random preset other than the running one (also in
+sequential order), discarding forward history. Disabled while preset
+schedule mode is active.</td>
 </tr>
 <tr>
 <td>Lock Preset</td>
@@ -919,38 +1082,60 @@ override when non-empty.</td>
 <td>Launches the current track title animation immediately.</td>
 </tr>
 <tr>
-<td>Show Help</td>
-<td>Toggles the startup/help overlay text.</td>
+<td>Browse Presets...</td>
+<td>Opens the <strong>Preset Browser</strong> dialog to filter, load or
+delete presets. Shown only when <strong>Enable preset browser</strong>
+is on. Disabled in fullscreen and transparent modes.</td>
 </tr>
 <tr>
-<td>Edit Annotations...</td>
-<td>Opens the preset annotation manager. Shown only when preset
-annotations are enabled. Disabled while other dialogs are open.</td>
+<td>Edit Preset...</td>
+<td>Opens the preset editor window for the running preset's code and
+parameters. Shown only when <strong>Edit preset code and parameters in a
+window</strong> is on, and grayed while the window is open. The preset
+stays locked while the editor is open. Disabled in fullscreen and
+transparent modes.</td>
 </tr>
 <tr>
 <td>Edit Schedule...</td>
 <td>Opens the preset schedule editor for <code>milk2_sch.csv</code>.
-Shown only when the preset schedule editor is enabled. Disabled while
-other dialogs are open.</td>
+Shown only when the preset schedule editor is enabled. Disabled in
+fullscreen and transparent modes.</td>
+</tr>
+<tr>
+<td>Edit Annotations...</td>
+<td>Opens the preset annotation manager. Shown only when preset
+annotations are enabled. Disabled in fullscreen and transparent
+modes.</td>
 </tr>
 <tr>
 <td>Edit Keybindings...</td>
 <td>Opens the keyboard shortcut editor. Shown only when rebindable
-keyboard shortcuts are enabled. Disabled while other dialogs are
-open.</td>
+keyboard shortcuts are enabled. Disabled in fullscreen and transparent
+modes.</td>
 </tr>
 <tr>
-<td>Open Preferences</td>
-<td>Opens MilkDrop 2 preferences. Disabled in fullscreen.</td>
+<td>Show Help</td>
+<td>Toggles the startup/help overlay text.</td>
+</tr>
+<tr>
+<td>Open Preferences...</td>
+<td>Opens the MilkDrop preferences page. Disabled in fullscreen and
+transparent modes.</td>
 </tr>
 <tr>
 <td>Explore Presets</td>
-<td>Opens the preset directory in Explorer. Disabled in fullscreen.</td>
+<td>Opens the preset directory in Explorer. Disabled in fullscreen and
+transparent modes.</td>
 </tr>
 <tr>
 <td>Explore Configuration</td>
-<td>Opens the milkdrop2 directory in Explorer. Disabled in
-fullscreen.</td>
+<td>Opens the milkdrop2 directory in Explorer. Disabled in fullscreen
+and transparent modes.</td>
+</tr>
+<tr>
+<td>Transparency</td>
+<td>Toggles transparent mode (see <a
+href="#transparency-context-menu">Transparency Context Menu</a>).</td>
 </tr>
 <tr>
 <td>Fullscreen</td>
@@ -964,8 +1149,8 @@ fullscreen.</td>
 <p>Menu command descriptions can be toggled in Advanced Preferences via
 <strong>Enable context menu descriptions</strong>.</p>
 <h2 id="preferences">Preferences</h2>
-<p>Open <strong>File &gt; Preferences &gt; Visualization &gt; MilkDrop
-2</strong> to configure the component. Settings are stored in
+<p>Open <strong>File &gt; Preferences &gt; Visualizations &gt;
+MilkDrop</strong> to configure the component. Settings are stored in
 foobar2000's preferences system rather than INI files.</p>
 <h3 id="preset-management">Preset Management</h3>
 <table>
@@ -978,30 +1163,32 @@ foobar2000's preferences system rather than INI files.</p>
 </thead>
 <tbody>
 <tr>
-<td>Start with preset lock ON</td>
+<td>Start MilkDrop with preset lock [Scroll Lock key] on</td>
 <td>Off</td>
-<td>Automatically start in preset-lock mode so the preset will not
-change until manually changed.</td>
+<td>Start in preset-lock mode so the preset will not change until
+manually changed, and restore each panel's last selected preset on
+startup. When off, startup does not restore a saved preset.</td>
 </tr>
 <tr>
-<td>Auto-lock preset when no music</td>
+<td>Lock preset when nothing is playing</td>
 <td>Off</td>
 <td>Prevent preset changes when no music is playing.</td>
 </tr>
 <tr>
 <td>Sequential preset order</td>
 <td>Off</td>
-<td>Play presets in directory order instead of random.</td>
+<td>Play presets in directory order instead of random. Not shown on the
+page; toggled with <strong>R</strong> and remembered.</td>
 </tr>
 <tr>
-<td>Enable recursive presets</td>
+<td>Scan for presets recursively</td>
 <td>Off</td>
 <td>Include presets from subdirectories. When enabled, all presets are
-assigned a uniform rating of 3.0 (file I/O is skipped for
-performance).</td>
+assigned a uniform rating of 3.0 (file I/O is skipped for performance)
+and <strong>Disable preset rating</strong> is unavailable.</td>
 </tr>
 <tr>
-<td>Disable preset rating</td>
+<td>Disable preset rating (all presets have equal chance)</td>
 <td>Off</td>
 <td>Turn off the rating system so all presets have an equal chance of
 being selected.</td>
@@ -1019,7 +1206,7 @@ being selected.</td>
 </thead>
 <tbody>
 <tr>
-<td>Time between presets</td>
+<td>Time between auto preset changes</td>
 <td>16.0s</td>
 <td>Minimum time between automatic preset changes (soft cuts). Range:
 0.1–3600.</td>
@@ -1031,16 +1218,17 @@ being selected.</td>
 Range: 0.0–3600.</td>
 </tr>
 <tr>
-<td>Blend time (auto/soft cut)</td>
+<td>Auto preset blend time</td>
 <td>2.7s</td>
 <td>Duration of automatic preset transitions triggered by the
 timer.</td>
 </tr>
 <tr>
-<td>Blend time (user/hard cut initiated)</td>
+<td>User-solicited preset blend time</td>
 <td>1.7s</td>
-<td>Duration of preset transitions triggered by pressing
-<strong>H</strong> or <strong>SPACE</strong>.</td>
+<td>Duration of preset transitions you request with
+<strong>SPACE</strong> (also in the load menu). <strong>H</strong>,
+<strong>BACKSPACE</strong> and the mouse wheel cut instantly.</td>
 </tr>
 </tbody>
 </table>
@@ -1060,18 +1248,18 @@ timer.</td>
 <td>Prevent loud beats from triggering instant preset changes.</td>
 </tr>
 <tr>
-<td>Time between hard cuts</td>
+<td>Average time between hard cuts</td>
 <td>60.0s</td>
 <td>Minimum time between beat-triggered hard cuts.</td>
 </tr>
 <tr>
-<td>Hard cut loudness threshold</td>
+<td>Loudness threshold</td>
 <td>2.5</td>
 <td>Sensitivity of beat detection (range: 1.25–3.25). Lower values
 trigger hard cuts more easily.</td>
 </tr>
 <tr>
-<td>Beat sensitivity control</td>
+<td>Control audio sensitivity</td>
 <td>Off</td>
 <td>Enable runtime beat sensitivity adjustment via ALT+UP/DOWN.</td>
 </tr>
@@ -1171,9 +1359,10 @@ beat, plus periodic extra next-preset jumps.</td>
 <ul>
 <li>Modes <strong>2-12</strong> use mode-specific beat triggers and
 internal thresholds.</li>
-<li>The <strong>Time between hard cuts</strong> and <strong>Hard cut
-loudness threshold</strong> settings primarily affect <strong>Mode 1
-(Normal)</strong> behavior.</li>
+<li>The <strong>Average time between hard cuts</strong> and
+<strong>Loudness threshold</strong> settings primarily affect
+<strong>Mode 1 (Normal)</strong> behavior; they are unavailable on the
+page while <strong>Disable hard cuts</strong> is checked.</li>
 </ul>
 <h3 id="song-title-and-messages">Song Title and Messages</h3>
 <table>
@@ -1186,17 +1375,17 @@ loudness threshold</strong> settings primarily affect <strong>Mode 1
 </thead>
 <tbody>
 <tr>
-<td>Enable song title animations</td>
+<td>Show title animations when song changes</td>
 <td>On</td>
 <td>Automatically launch a title animation when the track changes.</td>
 </tr>
 <tr>
-<td>Song title animation duration</td>
+<td>Duration of song title animations</td>
 <td>1.7s</td>
 <td>How long the title animation plays.</td>
 </tr>
 <tr>
-<td>Time between random song titles</td>
+<td>Time between random song title animations</td>
 <td>-1.0</td>
 <td>Mean time between randomly-launched title animations. Negative
 values disable random launching.</td>
@@ -1209,13 +1398,13 @@ values disable random launching.</td>
 launching.</td>
 </tr>
 <tr>
-<td>Title format</td>
+<td>Title display format</td>
 <td><code>%title%</code></td>
 <td>foobar2000 title format string used when displaying the current
 track.</td>
 </tr>
 <tr>
-<td>Artwork format</td>
+<td>Artwork display format</td>
 <td><em>(empty)</em></td>
 <td>foobar2000 title format expression for artwork path resolution.
 Empty uses album metadata lookup.</td>
@@ -1223,13 +1412,24 @@ Empty uses album metadata lookup.</td>
 <tr>
 <td>Show album</td>
 <td>Off</td>
-<td>Display album artwork.</td>
+<td>Display album artwork. Not shown on the page; toggled with
+<strong>Show Album Art</strong> in the context menu.</td>
 </tr>
 </tbody>
 </table>
+<p>The <strong>Edit Messages ...</strong> and <strong>Edit
+Sprites...</strong> buttons open <code>milk2_msg.ini</code> and
+<code>milk2_img.ini</code> for editing.</p>
+<h4 id="two-line-song-titles">Two-Line Song Titles</h4>
+<p>Use <code>$crlf()</code> in <strong>Title display format</strong> to
+split a song-title animation into two lines, for example:</p>
+<pre class="text"><code>%artist%$crlf()%title%</code></pre>
+<p>The first line break separates the two lines; further line breaks are
+flattened into the second line. Both lines use the same font size and
+are scaled together to fit. Song-title animations and custom-message
+overlays work with both MilkDrop and Shadertoy presets.</p>
 <h4 id="artwork-display-format">Artwork Display Format</h4>
-<p>The <strong>Artwork format</strong> preference (labeled
-<strong>Artwork display format</strong> in the dialog) supports these
+<p>The <strong>Artwork display format</strong> preference supports these
 patterns:</p>
 <ul>
 <li>Leave it empty to use foobar2000 album metadata lookup
@@ -1273,10 +1473,10 @@ Disabled, SM 2.0, SM 2.x, SM 4.0, SM 5.0.</td>
 produce finer distortion. GridY is calculated as GridX × 3/4.</td>
 </tr>
 <tr>
-<td>Texture size</td>
-<td>Auto</td>
+<td>Canvas size</td>
+<td>Exact (recommended)</td>
 <td>Internal render target resolution. Options: 256, 512, 1024, 2048,
-4096, nearest power of 2, or exact window size.</td>
+4096, 8192, nearest power of 2, or exact window size.</td>
 </tr>
 <tr>
 <td>Canvas stretch</td>
@@ -1286,17 +1486,33 @@ produce finer distortion. GridY is calculated as GridX × 3/4.</td>
 render at a smaller internal resolution stretched up for display.</td>
 </tr>
 <tr>
-<td>Enable HDR</td>
-<td>Off</td>
-<td>Enable HDR rendering output (requires DXGI support).</td>
-</tr>
-<tr>
-<td>Screen-dependent rendering</td>
+<td>Screen-dep. render</td>
 <td>Off</td>
 <td>Enable rendering that adapts to the screen configuration.</td>
 </tr>
 </tbody>
 </table>
+<p>HDR output is enabled in Advanced Preferences (see <a
+href="#hdr-output">HDR Output</a>).</p>
+<p>The configured <strong>Canvas size</strong> is retained across
+resource recreation, including fullscreen/window resizing and device
+recovery; an automatically calculated size does not replace the saved
+preference.</p>
+<h4 id="hdr-output">HDR Output</h4>
+<p>Enable <strong>Enable HDR output</strong> in Advanced Preferences and
+enable HDR for the display in Windows. The FP16 scRGB presentation path
+converts the completed frame, including text overlays, to linear light.
+By default, paper-white follows the current display's Windows
+<strong>SDR content brightness</strong> setting, with a 200-nit fallback
+if that value cannot be read. Bright highlights are soft-compressed
+toward the reported display peak instead of being sharply clipped.</p>
+<p><strong>HDR paper white</strong> sets the brightness of preset white
+in nits. The default <code>0</code> follows the Windows setting. A fixed
+value from 80 to 480 nits overrides it, and <code>200</code> matches the
+behavior before 0.10.2. Higher values make the whole image brighter, and
+highlights stay above preset white. Changes apply the next time the
+visualization starts. HDR screenshots use JPEG XR
+(<code>.jxr</code>).</p>
 <h3 id="image-cache-and-audio-analysis">Image Cache and Audio
 Analysis</h3>
 <table>
@@ -1311,9 +1527,9 @@ Analysis</h3>
 <tr>
 <td>Max. video memory</td>
 <td>16 MB</td>
-<td>Maximum video RAM for texture caching. Range: 0–2 GB. The
-image-count cap is no longer exposed; the texture cache is governed
-solely by this byte budget (LRU eviction).</td>
+<td>Maximum video RAM for texture caching. Options: Auto, or 0 MB–2 GB.
+The image-count cap is not exposed; the component uses an internal limit
+of 2048 images alongside the byte budget (LRU eviction).</td>
 </tr>
 <tr>
 <td>Bass/Mid</td>
@@ -1336,7 +1552,7 @@ detection.</td>
 </tr>
 </tbody>
 </table>
-<h3 id="windowed-mode">Windowed Mode</h3>
+<h3 id="frame-rate-and-display">Frame Rate and Display</h3>
 <table>
 <thead>
 <tr>
@@ -1347,18 +1563,24 @@ detection.</td>
 </thead>
 <tbody>
 <tr>
-<td>Maximum frame rate</td>
+<td>Max. frame rate</td>
 <td>30</td>
-<td>Maximum frame updates per second.</td>
+<td>Maximum frame updates per second, windowed or fullscreen (10 to
+240). Frames are timed to the display refresh; a rate within 0.5% of a
+whole number of refreshes (such as 30 or 60 on a 60 Hz display) runs at
+exactly that rate, so it can land very slightly above the setting.
+Unlimited updates at every refresh, or up to 240 per second with page
+tearing.</td>
 </tr>
 <tr>
 <td>Allow page tearing</td>
 <td>Off</td>
 <td>Allow frame presentation mid-scan for lower latency at the cost of
-visual tearing. Requires visualization restart.</td>
+visual tearing. Needs system support and is ignored while the panel is
+transparent. Requires visualization restart.</td>
 </tr>
 <tr>
-<td>Span all monitors (fullscreen)</td>
+<td>Enable multi-monitor fullscreen</td>
 <td>Off</td>
 <td>Make the fullscreen window extend across all connected
 monitors.</td>
@@ -1378,45 +1600,53 @@ monitors.</td>
 <tr>
 <td>Auto-load embedded sprites</td>
 <td>On</td>
-<td>Automatically load sprite images referenced by presets.</td>
+<td>Automatically load sprite images referenced by presets. Not shown on
+the page; toggled with <strong>CTRL+L</strong> and remembered.</td>
 </tr>
 <tr>
-<td>Enable shader caching</td>
+<td>Cache pixel shaders</td>
 <td>Off</td>
 <td>Cache compiled shader bytecode to <code>milkdrop2\cache\</code> for
-faster loading on subsequent runs.</td>
+faster loading on subsequent runs. The <strong>Clear Cache</strong>
+button next to it (available while caching is on) deletes the cached
+files.</td>
 </tr>
 <tr>
-<td>Disable warnings</td>
+<td>Suppress all errors and warnings</td>
 <td>Off</td>
 <td>Hide error and warning messages that appear in the upper-right
 corner of the screen.</td>
 </tr>
 <tr>
-<td>Show "Press F1 for Help"</td>
+<td>Show "Press F1 for Help" message at startup</td>
 <td>On</td>
 <td>Display the startup help hint.</td>
 </tr>
 </tbody>
 </table>
 <h3 id="fonts">Fonts</h3>
-<p>The <strong>Fonts...</strong> button on the preferences page opens a
-<strong>Fonts</strong> dialog for configuring the typefaces used by
-on-screen text (the main help/info text, song titles, preset info, and
-additional named font slots).</p>
+<p>The <strong>Select Fonts ...</strong> button on the preferences page
+opens a <strong>Select Fonts</strong> dialog for configuring the
+typefaces used by on-screen text, one row each for
+<strong>Simple</strong>, <strong>Decorative</strong>,
+<strong>Help</strong>, <strong>Playlist</strong>,
+<strong>Tooltips</strong> and <strong>Animations</strong> (song-title
+animations).</p>
 <p>Each font row has a combo box for choosing the face; the combo boxes
 render each face name <strong>in its own typeface</strong>, so you can
-preview how each font looks before selecting it. The dialog also exposes
-each slot's size, bold/italic style, and color where applicable. Changes
-apply when you confirm the dialog.</p>
+preview how each font looks before selecting it. Each row also has size,
+bold and italic controls, and the <strong>Animations</strong> row has a
+color swatch in place of its <strong>Liga</strong> checkbox. Changes
+apply when you confirm the dialog. Screen readers announce each control
+by its row and column (for example, "Help size").</p>
 <p>The <strong>Liga</strong> column's checkboxes are disabled
 (read-only). Standard ligatures (e.g., "fi") are enabled for all fonts
 by default; only the song-title font sets this automatically, disabling
 ligatures when its face would otherwise force an unwanted "Th"
 ligature.</p>
 <h3 id="advanced-preferences">Advanced Preferences</h3>
-<p>Open <strong>File &gt; Preferences &gt; Advanced &gt; Visualization
-&gt; MilkDrop 2</strong> to access advanced settings.</p>
+<p>Open <strong>File &gt; Preferences &gt; Advanced &gt; Visualizations
+&gt; MilkDrop</strong> to access advanced settings.</p>
 <p>Settings are listed below in the order they appear in the dialog.</p>
 <table>
 <thead>
@@ -1456,10 +1686,36 @@ development.</td>
 <code>milkdrop2\cache\</code> when foobar2000 exits.</td>
 </tr>
 <tr>
+<td>Override built-in shaders with "&lt;profile&gt;\milkdrop2\data"</td>
+<td>Off</td>
+<td>Use <code>include.fx</code> and the default warp, composite and blur
+shaders from <code>milkdrop2\data\</code> instead of the built-in
+copies. Missing files are written there from the built-in copies.
+Applied when the visualization starts.</td>
+</tr>
+<tr>
 <td>Enable context menu descriptions</td>
 <td>On</td>
-<td>Enable descriptive text for context-menu commands in Default
-UI.</td>
+<td>Enable descriptive text for context-menu commands.</td>
+</tr>
+<tr>
+<td>Enable preset browser</td>
+<td>Off</td>
+<td>Show the <strong>Browse Presets...</strong> context-menu command,
+which opens the <strong>Preset Browser</strong> dialog to filter, load
+or delete presets (also <strong>CTRL+B</strong> with rebindable
+shortcuts).</td>
+</tr>
+<tr>
+<td>Edit preset code and parameters in a window</td>
+<td>Off</td>
+<td>Show the <strong>Edit Preset...</strong> context-menu command, and
+open preset code chosen in the on-screen <strong>Edit current
+preset</strong> menu in the preset editor window instead of editing it
+on screen. The on-screen editor is still used in fullscreen and
+transparent modes. The window's font, indentation, colors and
+ClangFormat settings are in its own <strong>Options</strong> dialog (see
+<a href="#preset-editor-window">Preset Editor Window</a>).</td>
 </tr>
 <tr>
 <td>Enable preset schedule editor</td>
@@ -1480,14 +1736,14 @@ annotation behavior is active.</td>
 <td>Enable rebindable keyboard shortcuts</td>
 <td>Off</td>
 <td>Enable the hotkey editor and per-action key overrides persisted to
-<code>milk2_key.db</code>, layered over the built-in key map.
-<em>(Available only in builds compiled with hotkey support.)</em></td>
+<code>milk2_key.db</code>, layered over the built-in key map.</td>
 </tr>
 <tr>
 <td>Enable per-pixel window transparency</td>
 <td>Off</td>
-<td>Enable the DirectComposition per-pixel transparent window path used
-by the <strong>Transparent</strong> window mode (F10). Hidden when
+<td>Enable the DirectComposition per-pixel transparent path used by the
+<strong>Transparent</strong> window mode (F10) — both the Default UI
+pop-out watermark and in-place splitter-panel transparency. Hidden when
 running under Wine/Proton, where it is unsupported.</td>
 </tr>
 <tr>
@@ -1501,15 +1757,29 @@ Applied when the visualization instance is created.</td>
 <td>Enable Spout output</td>
 <td>Off</td>
 <td>Share the live visualization as a GPU texture over Spout for OBS,
-Resolume, TouchDesigner, and other Spout-aware apps. <em>(Available only
-in builds compiled with Spout support.)</em></td>
+Resolume, TouchDesigner, and other Spout-aware apps.</td>
 </tr>
 <tr>
 <td>Enable HDR output</td>
 <td>Off</td>
 <td>Enable the opt-in scRGB FP16 HDR presentation path with HDR10
-display detection. <em>(Available only in builds compiled with HDR
-support.)</em></td>
+display detection. Screenshots taken while HDR is active are saved as
+JPEG XR (<code>.jxr</code>).</td>
+</tr>
+<tr>
+<td>HDR paper white (nits, 0 = Windows SDR content brightness)</td>
+<td>0</td>
+<td>Brightness of preset white when HDR output is active. <code>0</code>
+follows the display's Windows <strong>SDR content brightness</strong>;
+80–480 sets a fixed level (<code>200</code> matches versions before
+0.10.2).</td>
+</tr>
+<tr>
+<td>Optimize memory</td>
+<td>Off</td>
+<td>Release graphics resources after a non-rendering panel remains
+hidden for 7.5 seconds. Recreate resources when needed; fullscreen and
+active DirectComposition output are excluded.</td>
 </tr>
 <tr>
 <td>Debug output</td>
@@ -1534,55 +1804,170 @@ launch.</td>
 </tr>
 </tbody>
 </table>
-<p>Note: The <strong>Enable remote control</strong> setting is intended
-to apply on visualization startup. If changed while the visualizer is
-already running, close and reopen the visualization window (or restart
-foobar2000). The same applies to toggling the context-menu commands
-gated by <strong>Enable preset schedule editor</strong>, <strong>Enable
-preset annotations</strong>, and <strong>Enable rebindable keyboard
-shortcuts</strong>.</p>
+<p>Note: <strong>Enable remote control</strong>, <strong>Enable Spout
+output</strong>, <strong>Enable preset annotations</strong> and
+<strong>Enable rebindable keyboard shortcuts</strong> are applied when
+the visualization starts. If changed while the visualizer is already
+running, close and reopen the visualization window (or restart
+foobar2000). The <strong>Browse Presets...</strong>, <strong>Edit
+Preset...</strong> and <strong>Edit Schedule...</strong> commands follow
+their settings the next time the context menu opens.</p>
 <h4 id="named-pipe-remote-control">Named Pipe Remote Control</h4>
 <p>When enabled, each visualization instance creates a named pipe
 endpoint:</p>
 <p><code>\\.\pipe\Milkwave_&lt;foobar2000 PID&gt;_&lt;instance ID&gt;</code></p>
+<p>The endpoint accepts local clients only. Access is granted to the
+Windows user running foobar2000 and SYSTEM; other users and network
+clients cannot connect.</p>
+<p>The command format follows Milkwave's, but the pipe name does not:
+the stock Milkwave Remote only discovers pipes named
+<code>Milkwave_&lt;PID&gt;</code> and cannot parse the
+<code>_&lt;instance ID&gt;</code> suffix, so it does not find
+foobar2000. Use the adapted Remote in the <code>remote\</code> project,
+or any client that enumerates <code>\\.\pipe\Milkwave_*</code>.</p>
 <p>Supported incoming commands:</p>
-<p>| Command | Effect | | -------------------------------------- |
----------------------------------------------------- |
---------------------------------- | | <code>SIGNAL\|NEXT_PRESET</code> |
-Load next preset | | <code>SIGNAL\|PREV_PRESET</code> | Load previous
-preset | | <code>SIGNAL\|CAPTURE</code> or <code>CAPTURE</code> |
-Capture screenshot | | <code>SIGNAL\|FULLSCREEN</code> | Toggle
-fullscreen | | <code>SIGNAL\|COVER_CHANGED</code> | Refresh album-art
-sprite | | <code>CLEARTEXTS</code> | Clear active text overlays | |
-<code>CLEARSPRITES</code> | Clear active sprites | |
-<code>MSG=&lt;text&gt;</code> or <code>MSG\|TEXT=&lt;text&gt;</code> |
-Launch custom message in slot <code>99</code> | |
-<code>SEND=&lt;text&gt;</code> | Send text input to waitstring/message
-input handlers | | <code>SEND=0xNN</code> | Send a virtual key
-(<code>0xNN</code> hex) | |
-<code>PRESET_LOCK=&lt;0/1/ON/OFF/LOCK/UNLOCK&gt;</code> | Set
-preset-lock state | | <code>STATE</code> | Broadcast current
-<code>PRESET=...</code>, <code>SETTINGS            | ...</code>, and
-<code>PROFILE=...</code> responses |</p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SIGNAL|NEXT_PRESET</code></td>
+<td>Load next preset</td>
+</tr>
+<tr>
+<td><code>SIGNAL|PREV_PRESET</code></td>
+<td>Load previous preset</td>
+</tr>
+<tr>
+<td><code>PRESET=&lt;path&gt;</code></td>
+<td>Load a preset; relative paths are resolved against the current
+preset directory. Network (<code>\\server\share</code>) and device
+(<code>\\?\</code>, <code>\\.\</code>) paths are rejected</td>
+</tr>
+<tr>
+<td><code>SIGNAL|CAPTURE</code> or <code>CAPTURE</code></td>
+<td>Capture screenshot</td>
+</tr>
+<tr>
+<td><code>SIGNAL|FULLSCREEN</code></td>
+<td>Toggle fullscreen</td>
+</tr>
+<tr>
+<td><code>SIGNAL|COVER_CHANGED</code> or
+<code>SIGNAL|SHOW_COVER</code></td>
+<td>Refresh album-art sprite</td>
+</tr>
+<tr>
+<td><code>CLEARTEXTS</code></td>
+<td>Clear active text overlays</td>
+</tr>
+<tr>
+<td><code>CLEARSPRITES</code></td>
+<td>Clear active sprites</td>
+</tr>
+<tr>
+<td><code>MSG=&lt;text&gt;</code> or
+<code>MSG|TEXT=&lt;text&gt;</code></td>
+<td>Launch custom message in slot <code>99</code></td>
+</tr>
+<tr>
+<td><code>SEND=&lt;text&gt;</code></td>
+<td>Send text input to waitstring/message input handlers (up to 256
+characters; line breaks are removed)</td>
+</tr>
+<tr>
+<td><code>SEND=0xNN</code></td>
+<td>Send a virtual key (<code>0x01</code>-<code>0xFE</code>)</td>
+</tr>
+<tr>
+<td><code>PRESET_LOCK=&lt;0/1/ON/OFF/LOCK/UNLOCK&gt;</code></td>
+<td>Set preset-lock state</td>
+</tr>
+<tr>
+<td><code>STATE</code></td>
+<td>Reply with <code>PRESET=&lt;path&gt;</code>,
+<code>SETTINGS|LOCKED=&lt;0/1&gt;|RANDOM=&lt;0/1&gt;|FTIMEBETWEENPRESETS=&lt;seconds&gt;</code>,
+and <code>PROFILE=&lt;milkdrop2 path&gt;</code> (sent to every connected
+client)</td>
+</tr>
+</tbody>
+</table>
+<p>Messages longer than 65,536 characters are discarded, as are messages
+that arrive while 64 earlier ones are still waiting to be handled. Any
+number of clients can be connected at once.</p>
 <h2 id="presets">Presets</h2>
-<p>Presets are <code>.milk</code> files that define visual behavior
-through per-frame equations, per-pixel equations, custom shapes, custom
-waves, and HLSL shaders. <code>foo_vis_milk2</code> is compatible with
-the MilkDrop 2 preset ecosystem.</p>
+<p>MilkDrop <code>.milk</code> presets define visual behavior through
+per-frame equations, per-pixel equations, custom shapes, custom waves,
+and HLSL shaders. <code>foo_vis_milk2</code> also accepts MilkDrop 3
+<code>.milk2</code> double presets and, in Shadertoy-enabled builds,
+JSON-based <code>.milk3</code> presets.</p>
+<p>Shipping builds evaluate preset equations with
+<strong>NS-EEL2</strong>, with EEL1 compatibility enabled for legacy
+equations. Deprecated EEL1 constructs do not inherently require
+conversion to EEL2 syntax. <code>rand()</code> retains fractional
+results for MilkDrop compatibility. Alternative builds using projectM
+EEL may differ.</p>
 <h3 id="loading-presets">Loading Presets</h3>
 <ul>
 <li>Press <strong>L</strong> to open the preset load dialog</li>
-<li>Press <strong>SPACE</strong> to load a random preset with a soft
-blend</li>
+<li>Press <strong>SPACE</strong> to load the next preset (random, or the
+next one in sequential order) with a soft blend</li>
 <li>Press <strong>H</strong> for a hard cut to the next preset</li>
 <li>Press <strong>BACKSPACE</strong> to return to the previous preset
 (64-deep history)</li>
-<li>Press <strong>A</strong> for a mashup that combines shaders from
-multiple presets</li>
+<li>Press <strong>A</strong> for a mashup: a random preset with warp and
+composite shaders taken from two other random presets</li>
 </ul>
-<p>When you exit mashup mode with <strong>ESC</strong>, any pending
-mashup selections are applied and a warning is shown that mixed preset
-code may not serialize/reload identically.</p>
+<p>For finer control, choose <strong>[ do a preset mash-up ]</strong> in
+the <strong>M</strong> menu. Mashup mode picks a preset for each of five
+parts (general settings, motion, waves, warp shader and composite
+shader): <strong>LEFT</strong> / <strong>RIGHT</strong> or
+<strong>1</strong>–<strong>5</strong> choose the part,
+<strong>UP</strong> / <strong>DOWN</strong> or letters browse presets
+for it, and <strong>h</strong> (or <strong>H</strong> for all parts)
+picks at random. When you exit mashup mode with <strong>ESC</strong>,
+the selections already applied stay in the running preset. Each
+selection is applied two frames after it changes, so only a change made
+in the last two frames is dropped. Press <strong>ENTER</strong> to apply
+the highlighted selection again, or <strong>SHIFT+ENTER</strong> to
+apply all five selections at once and leave mashup mode; a warning then
+notes that mixed preset code may not serialize/reload identically.</p>
+<h4 id="preset-browser">Preset Browser</h4>
+<p>With <strong>Enable preset browser</strong> on in Advanced
+Preferences, choose <strong>Browse Presets...</strong> in the context
+menu (or press <strong>CTRL+B</strong> when rebindable keyboard
+shortcuts are enabled) to open the preset browser dialog. It is not
+available in fullscreen or transparent modes.</p>
+<ul>
+<li><strong>Filter</strong> matches every whitespace-separated word,
+case-insensitively. Directory rows remain visible so you can still
+navigate.</li>
+<li><strong>Switch on select</strong> is enabled initially; selecting a
+preset loads it immediately. Turn it off to select first and use
+<strong>Load</strong> explicitly.</li>
+<li>The running preset is highlighted on opening when it is in the
+displayed list. If playback advances while unlocked, a stale single
+selection of the previous preset is cleared when switch-on-select is
+enabled.</li>
+<li><strong>Delete</strong> permanently deletes the selected presets
+after a confirmation. (<strong>DELETE</strong> in the on-screen load
+dialog moves a preset to the Recycle Bin instead.)</li>
+<li>Click <strong>Preset lock</strong> or <strong>Order</strong> in the
+bottom status bar to toggle lock or random/sequential order. They are
+buttons: <strong>TAB</strong> reaches them and <strong>SPACE</strong>
+toggles them.</li>
+<li>Each kind of preset has its own color: <code>.milk</code> presets
+and directories use the normal list colors, double presets
+(<code>.milk2</code>) are green and Shadertoy presets
+(<code>.milk3</code>) are purple, both in the list and when highlighted.
+In high contrast mode the list keeps to the system colors (the extension
+still tells the kinds apart). The <a href="#preset-picker">preset
+picker</a> uses the same colors.</li>
+</ul>
 <h3 id="preset-transitions">Preset Transitions</h3>
 <ul>
 <li><strong>SPACE</strong>: Soft blend to the next preset (uses the
@@ -1590,14 +1975,14 @@ configured blend time)</li>
 <li><strong>H</strong>: Hard cut (instant switch)</li>
 <li>Beat-driven hard cuts trigger automatically based on audio energy
 (configurable)</li>
-<li>18 transition blend patterns available, cycled with
-<strong>?</strong> and <strong>/</strong></li>
+<li>19 transition blend patterns plus <strong>Random</strong>, cycled
+with <strong>?</strong> and <strong>/</strong></li>
 </ul>
 <h4 id="transition-blend-patterns">Transition Blend Patterns</h4>
-<p>The visualizer supports 18 blend patterns for smooth preset
-transitions, including:</p>
+<p>The visualizer supports 19 blend patterns for smooth preset
+transitions. <strong>Random</strong> (the default) picks one of them for
+each transition:</p>
 <ul>
-<li>Random</li>
 <li>Fade</li>
 <li>Directional wipe</li>
 <li>Plasma</li>
@@ -1606,9 +1991,17 @@ transitions, including:</p>
 <li>Spiral/snail</li>
 <li>Rhombus/diamond</li>
 <li>Nuclear clock</li>
+<li>Square/diamond</li>
 <li>Checkerboard wipe</li>
 <li>Curtain</li>
 <li>Bubble</li>
+<li>Kaleidoscope</li>
+<li>Moebius strip</li>
+<li>Star</li>
+<li>Disco floor</li>
+<li>Fire/flame</li>
+<li>Whirlpool drain</li>
+<li>Julia fractal</li>
 </ul>
 <h3 id="preset-lock">Preset Lock</h3>
 <p>Press <strong>SCROLL LOCK</strong> to lock the current preset,
@@ -1617,8 +2010,13 @@ preventing auto-advance and random selection.</p>
 <p>Press <strong>+</strong> or <strong>-</strong> to rate the current
 preset. Ratings are stored as <code>fRating</code> inside the
 <code>[preset00]</code> section of each <code>.milk</code> file (float,
-0.0–5.0). When random mode uses weighted ratings (optional),
-higher-rated presets appear more frequently.</p>
+0.0–5.0). A <code>.milk</code> file without <code>fRating</code> counts
+as <strong>3.0</strong>, as do <code>.milk2</code> and
+<code>.milk3</code> files. When random mode uses weighted ratings
+(optional), higher-rated presets appear more frequently, and presets
+rated <strong>0</strong> are never picked at random (unless every preset
+is rated 0). Random selection never re-picks the preset that is already
+playing, unless it is the only one that can be picked.</p>
 <p><strong>Recursive mode and ratings</strong>: When recursive
 subdirectory scanning is enabled, the rating system is effectively
 disabled. Reading the <code>fRating</code> value from every
@@ -1631,7 +2029,11 @@ free-form notes, and the last recorded error — kept
 <strong>separately</strong> from the <code>.milk</code> files
 themselves. They are stored in a plain SQLite database,
 <code>milk2_tag.db</code>, in the milkdrop2 configuration directory, so
-external tools can read or edit them without touching the presets.</p>
+external tools can read or edit them without touching the presets.
+Annotations belong to a preset's content (ignoring its
+<code>fRating</code> line, line endings and trailing whitespace) rather
+than its path, so they follow a renamed or moved preset and are shared
+by identical copies.</p>
 <p>The feature is controlled by <strong>Enable preset
 annotations</strong> in Advanced Preferences (off by default). When it
 is off, none of the behavior below is active.</p>
@@ -1650,9 +2052,9 @@ action can also be assigned a key in the rebindable hotkeys dialog
 <tbody>
 <tr>
 <td>Rating</td>
-<td>Integer 0–5, where <strong>0 means "unset"</strong>. This is the
-annotation-store rating, distinct from the <code>.milk</code> file's own
-<code>fRating</code>.</td>
+<td>Integer 0–5 mirroring the <code>.milk</code> file's
+<code>fRating</code> (<strong>0</strong> = never randomly selected), or
+<strong>-1</strong> for "unset" (shown blank).</td>
 </tr>
 <tr>
 <td>Flags</td>
@@ -1673,17 +2075,65 @@ automatically; see below).</td>
 </table>
 <p>Flags are shown as a badge appended to the on-screen preset name,
 e.g. <code>[F]</code>, <code>[S]</code>, <code>[B]</code>, or
-<code>[!]</code>.</p>
+<code>[!]</code>; several flags share one badge, e.g.
+<code>[FS!]</code>.</p>
+<p><strong>Compatibility overrides</strong></p>
+<p>The selected preset can also have compatibility overrides. These are
+stored in the annotation database and never modify its
+<code>.milk</code> file. <strong>Default</strong> leaves the
+corresponding behavior unchanged.</p>
+<table>
+<thead>
+<tr>
+<th>Override</th>
+<th>Choices</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Canvas</td>
+<td>Default, 1024–2560 px</td>
+<td>Caps the feedback canvas's long edge and proportionally scales the
+feedback surface down when needed. This can reduce GPU use and tame
+high-resolution feedback behavior.</td>
+</tr>
+<tr>
+<td>Damp</td>
+<td>Off, Gentle, Medium, Strong, Maximum</td>
+<td>Progressively removes energy from the feedback loop after the warp
+pass. It has no effect when the feedback canvas is 1024 px or
+smaller.</td>
+</tr>
+<tr>
+<td>Audio</td>
+<td>Default, MilkDrop 3</td>
+<td><strong>MilkDrop 3</strong> uses its alternate waveform filtering,
+frequency-band analysis, averaging, FFT texture scaling, and 24 kHz
+shader FFT frequency reference.</td>
+</tr>
+</tbody>
+</table>
 <p><strong>How the rating gets populated</strong></p>
-<p>The annotation rating is written in exactly one place: when you rate
-the <strong>currently playing</strong> preset with <strong>+</strong> /
-<strong>-</strong> (the same action shown by <strong>F6</strong>). That
-syncs MilkDrop's live <code>fRating</code> into the annotation store,
-rounded to 0–5.</p>
+<p>The annotation rating is a copy of <code>fRating</code>, rounded to
+0–5. It is written in two places:</p>
+<ul>
+<li>When you rate the <strong>currently playing</strong> preset with
+<strong>+</strong> / <strong>-</strong> (the same action shown by
+<strong>F6</strong>).</li>
+<li>When you click <strong>Sync Rating</strong> in the manager, which
+reads the selected preset's <code>fRating</code> from its file. If the
+file has no <code>fRating</code>, the stored rating is left
+unchanged.</li>
+</ul>
 <p>Adding a preset in the manager with <strong>Add...</strong> creates a
-placeholder row with rating <code>0</code>; the dialog has no rating
-editor and does not read the preset's existing <code>fRating</code>. To
-give an added preset a non-zero rating, play it and rate it.</p>
+placeholder row with an unset rating (<code>-1</code>). Use <strong>Sync
+Rating</strong>, or play the preset and rate it, to fill it in.</p>
+<p>Databases created by earlier versions used <code>0</code> for
+"unset". On first open they are migrated
+(<code>PRAGMA user_version=3</code>): every stored <code>0</code>
+becomes <code>-1</code>. External tools inserting rows should write
+<code>-1</code> for an unset rating.</p>
 <p><strong>Flags and selection</strong></p>
 <ul>
 <li><strong>Favorite</strong> — a marker for your own use (also
@@ -1700,6 +2150,13 @@ error.</li>
 <ul>
 <li><strong>Filter</strong> — type to narrow the list by path or note
 text.</li>
+<li><strong>Duplicates</strong> — show only presets that <strong>Find
+Copies</strong> found as more than one file.</li>
+<li><strong>Find Copies</strong> — scan the preset directory and its
+subdirectories for files with the same content; the
+<strong>Copies</strong> column shows how many were found. No files are
+changed.</li>
+<li><strong>Refresh</strong> — reload the list.</li>
 <li><strong>Favorite / Skip / Broken</strong> — toggle the corresponding
 flag on the selected row.</li>
 <li><strong>Clear Error</strong> — clear the Error flag and stored error
@@ -1708,6 +2165,7 @@ text on the selected row.</li>
 annotation row for it.</li>
 <li><strong>Remove</strong> — delete the selected preset's annotation
 row.</li>
+<li><strong>Switch</strong> — load the selected preset now.</li>
 <li><strong>Save Note</strong> — store the text from the note box on the
 selected row.</li>
 <li><strong>Prune and Compact</strong> — remove rows whose preset file
@@ -1720,9 +2178,11 @@ flags, notes). This cannot be undone.</li>
 <h3 id="preset-directory">Preset Directory</h3>
 <p>Default location:
 <code>&lt;foobar2000 profile&gt;\milkdrop2\presets</code></p>
-<p>Configure via <strong>File &gt; Preferences &gt; Visualization &gt;
-MilkDrop 2</strong>. Subdirectories are scanned recursively
-(optional).</p>
+<p>Change it with <strong>Preset directory</strong> in <strong>File &gt;
+Preferences &gt; Advanced &gt; Visualizations &gt; MilkDrop</strong>.
+Subdirectories are included when <strong>Scan for presets
+recursively</strong> is on in <strong>File &gt; Preferences &gt;
+Visualizations &gt; MilkDrop</strong>.</p>
 <h3 id="preset-renaming">Preset Renaming</h3>
 <p>In the preset load dialog, press <strong>INSERT</strong> on a preset
 file to rename it.</p>
@@ -1734,8 +2194,8 @@ file to rename it.</p>
 </ul>
 <h3 id="last-directory-and-preset-restore">Last Directory and Preset
 Restore</h3>
-<p><code>foo_vis_milk2</code> persists two related values per UI
-instance:</p>
+<p><code>foo_vis_milk2</code> persists two related values independently
+for each Default UI element or Columns UI panel:</p>
 <ul>
 <li><strong>Last preset directory</strong>
 (<code>m_szPresetDir</code>)</li>
@@ -1765,6 +2225,12 @@ if no schedule row is available, sequential mode picks a random first
 preset, then continues sequentially).</li>
 </ul></li>
 </ul>
+<p>For non-recursive libraries without an active schedule file, startup
+can pick a preset from a filename-only listing while the full rating
+scan continues in the background. This initial pick is uniform rather
+than rating-weighted (presets rated 0 are skipped while ratings are
+enabled); subsequent selection uses the completed list and normal rating
+rules. Recursive and scheduled startup use the scanned list.</p>
 <p>Practical note:</p>
 <ul>
 <li>To reliably resume the same preset on startup, enable <strong>Start
@@ -1897,9 +2363,9 @@ and are <strong>not saved to disk</strong>. Changes are lost when:</p>
 </ul>
 <p>To persist changes, explicitly save the preset:</p>
 <ul>
-<li><strong>S</strong>: Save overwrite (writes to the current
-<code>.milk</code> file)</li>
-<li><strong>SHIFT+S</strong>: Save as (prompts for a new filename)</li>
+<li><strong>S</strong>: Save as a <code>.milk</code> file in the current
+preset directory. The name starts as the current preset's; saving over
+an existing file asks for confirmation.</li>
 </ul>
 <h4 id="editing-during-a-blend-transition">Editing During a Blend
 Transition</h4>
@@ -1919,10 +2385,168 @@ immediately, even while the blend is in progress.</li>
 blend-to sub-preset becomes <code>m_pState</code>.</p>
 <h4 id="limits">Limits</h4>
 <ul>
-<li>Code buffers have a hard maximum of approximately <strong>8,190
-characters</strong>. Input beyond this limit is silently truncated.</li>
+<li>Code buffers hold up to <strong>32,767 characters</strong>. Typing
+past the limit shows "(string too long)"; pasted text is truncated to
+fit.</li>
 <li>The cursor position is remembered per menu item between editing
 sessions.</li>
+</ul>
+<h4 id="preset-editor-window">Preset Editor Window</h4>
+<p>With <strong>Edit preset code and parameters in a window</strong> on
+in Advanced Preferences, choosing a code item in the <strong>Edit
+current preset</strong> menu (or <strong>Edit Preset...</strong> in the
+context menu) opens a resizable window instead of the on-screen
+waitstring editor. The on-screen editor is still used in fullscreen and
+transparent modes.</p>
+<ul>
+<li><strong>Tabs</strong>: <strong>Init</strong>, <strong>Per
+Frame</strong>, <strong>Per Vertex</strong>, <strong>Warp
+Shader</strong> and <strong>Composite Shader</strong> hold the preset's
+code; <strong>Custom Waves</strong> and <strong>Custom Shapes</strong>
+pick the wave or shape (marked "(off)" when disabled) and its code with
+the selectors above the tabs; <strong>Sprites</strong> holds the
+preset's sprites (see below); <strong>Parameters</strong> lists every
+other preset setting from the menus, grouped like the menus. Gray
+parameters are ones this preset's shaders override, so changing them has
+no visible effect. A newly shown preset opens on its first tab with code
+(counting only enabled waves and shapes), or on
+<strong>Parameters</strong> if it has none; a Shadertoy preset opens on
+<strong>Image</strong>. A custom wave or shape that is off shows only
+its <strong>Enabled</strong> switch; turning it on shows its other
+settings. Select a parameter, type a value and press
+<strong>RETURN</strong> (or <strong>Set</strong>); double-click a switch
+to toggle it. Parameter changes show at once.</li>
+<li><strong>Code</strong>: syntax highlighting (EEL2 or HLSL with the
+variables each section can use), line numbers and brace matching. Errors
+are checked while typing and marked with a squiggle; hover it for the
+message, which also shows in the status bar along the bottom of the
+window, with an error mark. The status bar also shows the caret's line
+and column and how much of the code's buffer is used; screen readers
+announce its messages. EEL code is checked like MilkDrop compiles it;
+shaders are compiled on a background thread with the same "include.fx"
+and fixes as the visualization.</li>
+<li><strong>Apply</strong> (<strong>CTRL+ENTER</strong>) stores and
+recompiles every changed section, like committing the on-screen editor.
+A star marks tabs and items with unapplied changes.</li>
+<li><strong>Save</strong> (<strong>CTRL+S</strong>) applies and writes
+the preset to its <code>.milk</code> file; <strong>Save As...</strong>
+writes a new file. <strong>Reload</strong> discards unapplied changes.
+<code>.milk</code> and <code>.milk2</code> files are written in the
+system's ANSI code page with CRLF line breaks, like MilkDrop writes
+them; <code>.milk3</code> files are UTF-8 (see <strong>Shadertoy
+presets</strong> below).</li>
+<li><strong>New...</strong> creates a preset from a template, in a file
+you name: a <code>.milk</code> with a few lines of per-frame code and
+the default shaders, or (in Shadertoy builds) a <code>.milk3</code> with
+one Image pass. It then runs, and the window shows it.</li>
+<li><strong>Sprites</strong>: the image sprites stored in the preset
+(the <code>[SPRITEn_BEGIN]</code> blocks of <code>.milk2</code> files
+and MilkDrop 3 <code>.milk</code> presets). Pick a sprite with the
+selector above the tabs to edit its per-frame code, which
+<strong>Apply</strong> runs; its image, color key, layer, blend mode,
+opacity, burn-in, position, size, rotation, speed and repeat are in
+<strong>Parameters</strong> under <strong>Sprite N</strong> and change
+at once. <strong>Add Sprite...</strong> picks an image (one outside the
+<code>textures</code> and <code>sprites</code> folders is copied into
+<code>sprites</code>) and adds it centered at half the window's larger
+side; <strong>Remove</strong> deletes the selected sprite. Saving writes
+these sprites, rather than any launched by hand, and saves a
+<code>.milk</code> with sprites as a MilkDrop 3 preset so they load with
+it. Sprites belong to the whole double preset; <strong>Save
+As...</strong> of one preset of a <code>.milk2</code> as a
+<code>.milk</code> leaves them out.</li>
+<li><strong>Find...</strong> (<strong>CTRL+F</strong>),
+<strong>CTRL+H</strong> (replace), <strong>F3</strong> /
+<strong>SHIFT+F3</strong> search the code; <strong>CTRL+TAB</strong>
+switches tabs; <strong>ESCAPE</strong> closes the window, offering to
+apply unapplied changes.</li>
+<li><strong>Undo</strong>, <strong>Redo</strong>,
+<strong>Format</strong> and <strong>Options</strong> are the buttons at
+the top right of the window, above the tabs (icons on Windows 10 and
+later, with their names as tooltips). A gradient of the editor's syntax
+colors fills the rest of that row and widens with the window; it's left
+out in high contrast mode and hidden from screen readers.
+<strong>Undo</strong> and <strong>Redo</strong> act like
+<strong>CTRL+Z</strong> and <strong>CTRL+Y</strong> on the code
+shown.</li>
+<li><strong>Format</strong> (<strong>CTRL+SHIFT+F</strong>) formats the
+code, or only the selected lines, with <a
+href="https://clang.llvm.org/docs/ClangFormat.html">ClangFormat</a>, in
+one step that <strong>Undo</strong> reverts. It isn't included: it is
+found on the <code>PATH</code>, in an LLVM installation, or in Visual
+Studio's "C++ Clang tools for Windows" component, unless
+<strong>Options</strong> sets its path. Shaders are formatted as C++,
+which suits HLSL and GLSL. EEL code is also formatted as C++, but its
+<code>===</code> and <code>!==</code> operators and <code>$'c'</code>
+and <code>$~N</code> constants are protected, and the result is used
+only if it changes nothing but spacing (a style with a column limit,
+which can split lines inside comments, may be refused). Formatted code
+that wouldn't fit the section's buffer is refused too; the status bar
+says why.</li>
+<li><strong>Options</strong> opens a small dialog for the editor's font
+and size, DirectWrite text (font ligatures such as Cascadia Code's), tab
+width, indenting with tabs, line numbers, syntax colors and ClangFormat.
+Changes apply to the open window at once. The colors (text, comments,
+numbers, keywords, functions, constants, variables, operators, strings
+and preprocessor lines) are those of the light or dark theme in use;
+each theme keeps its own. The list shows each color's value
+(<code>#RRGGBB</code>) and marks the ones that aren't the theme's as
+custom. Double-click a color or use <strong>Change...</strong> to pick
+it; <strong>Default</strong> and <strong>Reset All</strong> restore the
+theme's. ClangFormat's <strong>Executable</strong> shows which one is
+used when left empty. Its <strong>Style</strong> is a style name
+(<code>LLVM</code>, <code>Google</code>, <code>Microsoft</code>...),
+inline YAML such as the default
+<code>{BasedOnStyle: LLVM, IndentWidth: 4, ColumnLimit: 0}</code>, or
+<code>file</code> for a <code>.clang-format</code> file in the profile's
+<code>milkdrop2</code> folder (or a parent folder). Includes are never
+reordered.</li>
+<li><strong>ALT+drag</strong> or <strong>ALT+SHIFT+arrow keys</strong>
+select a rectangle (column) of text, extending past short lines;
+<strong>CTRL+click</strong> or <strong>CTRL+drag</strong> adds more
+carets or selections. Typing, deleting and pasting then act on every
+line or selection at once. <strong>ESCAPE</strong> first collapses such
+a selection back to a single caret.</li>
+<li>While the window is open, presets don't change automatically. If
+another preset is loaded by hand, the window shows it, or, with
+unapplied changes, keeps them and disables <strong>Apply</strong> and
+<strong>Save</strong> until <strong>Reload</strong>.</li>
+<li><strong>Double presets</strong> (<code>.milk2</code>): a selector
+above the tabs picks <strong>Preset 1</strong> (the one the blend starts
+from) or <strong>Preset 2</strong> (the one it blends to); the tabs show
+that preset's code and parameters, and switching offers to apply
+unapplied changes first. <strong>Parameters</strong> also lists the
+blend: its pattern (<strong>Random</strong> or one of MilkDrop 3's
+patterns; double-click to cycle), its progress from 0 (all preset 1) to
+1 (all preset 2) and its direction. <strong>Save</strong> writes both
+presets and the blend to the <code>.milk2</code>, keeping other header
+lines; <strong>Save As...</strong> can also write the selected preset
+alone as a <code>.milk</code>.</li>
+<li><strong>Shadertoy presets</strong> (in Shadertoy builds): while a
+<code>.milk3</code> or imported GLSL preset runs, the tabs are
+<strong>Common</strong>, <strong>Buffer A</strong> to <strong>Buffer
+D</strong>, <strong>Image</strong> and <strong>Channels</strong>. The
+GLSL code is UTF-8 with GLSL highlighting, and each pass is checked
+while typing by transpiling and compiling it with the Common code, like
+the visualization does. An error in the Common code is marked there,
+naming the pass it was found with. <strong>Channels</strong> lists the
+source, filter, wrap and vertical flip of each pass's
+<code>iChannel0</code> to <code>iChannel3</code>, for the Image and the
+buffers that have code. A channel without a source shows only its
+source; the flip shows only for image files. Sources use the
+<code>.milk3</code> channel names (see <a
+href="#channel-bindings">Channel Bindings</a>), with
+<code>cubemap:&lt;file&gt;</code> for a cubemap; double-click a filter,
+wrap or flip row to cycle it. <strong>Apply</strong> compiles the
+program in the background; the previous program keeps running until the
+new one is ready, and a failed compile is reported in the status bar.
+Buffers are used up to the last one that has code; an empty buffer
+before it, or an empty Image, is an error. <strong>Save</strong> writes
+the <code>.milk3</code> file (imported GLSL goes to <strong>Save
+As...</strong>), keeping JSON members the editor doesn't know about, the
+file's line breaks (CRLF unless it used only LF; new files use CRLF) and
+its UTF-8 byte order mark. Comments and the order of members aren't
+kept.</li>
 </ul>
 <h3 id="preset-scheduling">Preset Scheduling</h3>
 <p>Place a <code>milk2_sch.csv</code> (CSV with header row) or
@@ -1942,8 +2566,9 @@ Must be <code>&gt; 0</code>.</li>
 transition. If omitted, the normal auto-blend setting is used.</li>
 <li><code>fps</code> (optional): max FPS override for this row.
 <ul>
-<li><code>0</code> means unlimited.</li>
-<li><code>1..200</code> sets that exact max FPS.</li>
+<li><code>0</code> means unlimited: every display refresh, as the
+<strong>Maximum frame rate</strong> setting's Unlimited choice.</li>
+<li><code>1..240</code> sets that max FPS.</li>
 <li>Empty or out-of-range values leave FPS unchanged (default
 setting).</li>
 </ul></li>
@@ -1971,8 +2596,7 @@ editor</strong> is on in Advanced Preferences). It reads
 <code>milk2_sch.csv</code> from the active preset directory and lists
 each row with its <strong>Preset</strong>, <strong>Duration</strong>,
 <strong>Blend</strong>, <strong>FPS</strong>, and <strong>Lock</strong>
-state. The action can also be assigned a key in the rebindable hotkeys
-dialog; it has no default binding.</p>
+state.</p>
 <p>Editor actions:</p>
 <ul>
 <li><strong>Add...</strong> — pick a preset and append it as a new
@@ -1985,11 +2609,13 @@ of <code>0</code> or less falls back to <code>16</code> seconds; leaving
 <strong>Blend</strong> or <strong>FPS</strong> blank stores "unset" (use
 the default). Check <strong>Lock</strong> to store <code>inf</code>
 (that preset does not auto-advance).</li>
-<li><strong>Clear Schedule</strong> — remove all rows (in-memory; not
-written until saved).</li>
+<li><strong>Clear Schedule</strong> — after a confirmation, remove all
+rows and immediately delete <code>milk2_sch.csv</code>, stopping the
+schedule.</li>
 <li><strong>Save and Apply</strong> — write <code>milk2_sch.csv</code>
 atomically, reload the schedule, and jump to the next scheduled preset.
-Nothing is written to disk until you use this.</li>
+Saving an empty schedule deletes the file. Other changes are not written
+to disk until you use this.</li>
 </ul>
 <h4 id="preset-picker">Preset Picker</h4>
 <p>The <strong>Add...</strong> buttons in both the schedule editor and
@@ -1999,6 +2625,8 @@ directory:</p>
 <ul>
 <li><strong>Filter</strong> — type to narrow the list by name
 (case-insensitive substring match).</li>
+<li>Presets are colored by kind, like in the <a
+href="#preset-browser">preset browser</a>.</li>
 <li>Select a preset and choose <strong>OK</strong>, or double-click it,
 to confirm; <strong>Cancel</strong> dismisses without selecting.</li>
 </ul>
@@ -2022,9 +2650,11 @@ loads.</li>
 transpiled to HLSL (rewriting Shadertoy intrinsics such as
 <code>mix()</code>→<code>lerp()</code>,
 <code>fract()</code>→<code>frac()</code>, <code>mod()</code>,
-<code>atan(y,x)</code>→<code>atan2(y,x)</code>, and
-<code>texture*</code>→<code>tex2D*</code>) and compiled with
-backwards-compatibility enabled.</li>
+<code>atan(y,x)</code>→<code>atan2(y,x)</code>, and texture calls to
+matching 2D, 3D, or cube intrinsics) and compiled with
+backwards-compatibility enabled. Compiler messages name the pass
+(<code>common</code>, <code>buffer_a</code> to <code>buffer_d</code>, or
+<code>image</code>) and the line of its GLSL code.</li>
 <li><strong>Multi-pass graph</strong>: shared <strong>Common</strong>
 code, <strong>Buffer A–D</strong> passes with per-buffer double-buffered
 (ping-pong) FP16 feedback, and a final <strong>Image</strong> pass to
@@ -2037,7 +2667,318 @@ supported (<code>iResolution</code>, <code>iTime</code>,
 <li><strong>Audio channel</strong>: a 512×2 texture (row 0 = FFT
 spectrum, row 1 = waveform) is bound as an <code>iChannel</code> so
 imported shaders react to foobar2000 audio.</li>
+<li><strong>Keyboard channel</strong>: bind <code>"Keyboard"</code> (or
+<code>"Keys"</code>) to an <code>iChannel</code> for a 256×3 key-state
+texture: row 0 is held, row 1 is pressed this frame, and row 2 is toggle
+state.</li>
+<li><strong>Text overlays</strong>: song-title animations and custom
+messages render over Shadertoy output.</li>
 </ul>
+<p>While a running Shadertoy preset uses a keyboard channel, ordinary
+keys go to the shader rather than MilkDrop's normal shortcuts.
+<strong>ESC</strong>, function keys, and Ctrl combinations remain
+available to MilkDrop. Press <strong>ALT+S</strong> to toggle keyboard
+input back to MilkDrop (and again to return it to the shader). Keyboard
+state is supplied only while the visualization or its top-level host is
+foreground.</p>
+<h3 id="foo_vis_milk2-milk3-file-format"><code>foo_vis_milk2</code>
+<code>.milk3</code> File Format</h3>
+<p>The <code>.milk3</code> format described here is owned by
+<code>foo_vis_milk2</code>; it is not an interchange specification for
+other applications that use the same extension. A file is a UTF-8 JSON
+object. JSON comments are accepted. Unknown properties are ignored.</p>
+<p>A minimal preset contains one Image pass:</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;image&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>        <span class="dt">&quot;code&quot;</span><span class="fu">:</span> <span class="st">&quot;void mainImage(out vec4 color, in vec2 coord) { color = vec4(coord / iResolution.xy, 0.0, 1.0); }&quot;</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<p>The complete document shape is:</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;common&quot;</span><span class="fu">:</span> <span class="st">&quot;shared GLSL declarations and functions&quot;</span><span class="fu">,</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;buffers&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>        <span class="fu">{</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>            <span class="dt">&quot;code&quot;</span><span class="fu">:</span> <span class="st">&quot;Buffer A GLSL&quot;</span><span class="fu">,</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>            <span class="dt">&quot;channels&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;BufferA&quot;</span><span class="ot">,</span> <span class="st">&quot;Audio&quot;</span><span class="ot">,</span> <span class="st">&quot;noisevol_lq&quot;</span><span class="ot">,</span> <span class="st">&quot;&quot;</span><span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>            <span class="dt">&quot;samplers&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>                <span class="fu">{</span> <span class="dt">&quot;filter&quot;</span><span class="fu">:</span> <span class="st">&quot;linear&quot;</span><span class="fu">,</span> <span class="dt">&quot;wrap&quot;</span><span class="fu">:</span> <span class="st">&quot;clamp&quot;</span> <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>                <span class="kw">null</span><span class="ot">,</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>                <span class="fu">{</span> <span class="dt">&quot;filter&quot;</span><span class="fu">:</span> <span class="st">&quot;mipmap&quot;</span><span class="fu">,</span> <span class="dt">&quot;wrap&quot;</span><span class="fu">:</span> <span class="st">&quot;repeat&quot;</span> <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>                <span class="kw">null</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>            <span class="ot">]</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>        <span class="fu">}</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>    <span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;image&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>        <span class="dt">&quot;code&quot;</span><span class="fu">:</span> <span class="st">&quot;Image GLSL&quot;</span><span class="fu">,</span></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>        <span class="dt">&quot;channels&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>            <span class="st">&quot;BufferA&quot;</span><span class="ot">,</span></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>            <span class="fu">{</span> <span class="dt">&quot;source&quot;</span><span class="fu">:</span> <span class="st">&quot;stoy_forest.dds&quot;</span><span class="fu">,</span> <span class="dt">&quot;type&quot;</span><span class="fu">:</span> <span class="st">&quot;cubemap&quot;</span><span class="fu">,</span> <span class="dt">&quot;filter&quot;</span><span class="fu">:</span> <span class="st">&quot;mipmap&quot;</span><span class="fu">,</span> <span class="dt">&quot;wrap&quot;</span><span class="fu">:</span> <span class="st">&quot;clamp&quot;</span> <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>            <span class="st">&quot;stoy_rgba_noise:novflip&quot;</span><span class="ot">,</span></span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>            <span class="kw">null</span></span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>        <span class="ot">]</span></span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span></span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<p>Root properties:</p>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Required</th>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>format</code></td>
+<td>No</td>
+<td>String</td>
+<td><code>"foo_vis_milk2/glsl"</code>. Written on save so other
+applications can tell this format from theirs; not checked on load.</td>
+</tr>
+<tr>
+<td><code>schema</code></td>
+<td>No</td>
+<td>Number</td>
+<td>Format revision, currently <code>1</code>. Written on save; not
+checked on load.</td>
+</tr>
+<tr>
+<td><code>common</code></td>
+<td>No</td>
+<td>String</td>
+<td>GLSL prepended to every buffer and Image pass.</td>
+</tr>
+<tr>
+<td><code>buffers</code></td>
+<td>No</td>
+<td>Array</td>
+<td>Zero to four pass objects. Entries are Buffer A, B, C, and D in
+array order. Entries after the fourth are ignored.</td>
+</tr>
+<tr>
+<td><code>image</code></td>
+<td>Yes</td>
+<td>Object</td>
+<td>Final pass rendered to the visualization output.</td>
+</tr>
+</tbody>
+</table>
+<p>MDropDX12 also uses the <code>.milk3</code> extension, for MilkDrop
+HLSL passes stored as strings (<code>"main"</code>,
+<code>"pass0"</code>…<code>"pass3"</code>). Those files are recognized
+and reported as unsupported rather than as malformed.</p>
+<p>Every pass object supports:</p>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Required</th>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>code</code></td>
+<td>Yes</td>
+<td>Non-empty string</td>
+<td>Shadertoy-style GLSL containing <code>mainImage</code>.</td>
+</tr>
+<tr>
+<td><code>channels</code></td>
+<td>No</td>
+<td>Array</td>
+<td>Up to four positional bindings for <code>iChannel0</code> through
+<code>iChannel3</code>. Missing, empty, or <code>null</code> entries are
+unbound.</td>
+</tr>
+<tr>
+<td><code>samplers</code></td>
+<td>No</td>
+<td>Array</td>
+<td>Up to four positional sampler objects. These override sampler fields
+embedded in structured channel objects.</td>
+</tr>
+</tbody>
+</table>
+<p>Buffer passes execute in A-to-D order. A pass reads its own
+previous-frame output, current-frame outputs from earlier buffers, and
+previous-frame outputs from later buffers. The Image pass sees the
+current frame's completed buffers.</p>
+<h4 id="channel-bindings">Channel Bindings</h4>
+<p>Channel string names are case-insensitive:</p>
+<table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Bound resource</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>""</code>, <code>"None"</code>, or <code>null</code></td>
+<td>Unbound channel.</td>
+</tr>
+<tr>
+<td><code>"BufferA"</code>–<code>"BufferD"</code> or
+<code>"A"</code>–<code>"D"</code></td>
+<td>Corresponding feedback buffer.</td>
+</tr>
+<tr>
+<td><code>"Audio"</code>, <code>"Music"</code>, or
+<code>"Sound"</code></td>
+<td>512×2 FFT/waveform texture.</td>
+</tr>
+<tr>
+<td><code>"Keyboard"</code> or <code>"Keys"</code></td>
+<td>256×3 keyboard texture indexed by Windows virtual-key code.</td>
+</tr>
+<tr>
+<td><code>"Noise"</code> or <code>"NoiseLQ"</code></td>
+<td>256×256 RGBA noise, uniform over the full range in every channel and
+mipmapped, as Shadertoy's noise textures (<code>noise_lq_st</code>; not
+MilkDrop's smoothed <code>noise_lq</code>).</td>
+</tr>
+<tr>
+<td><code>"grey_noise_3d"</code> or <code>"gray_noise_3d"</code></td>
+<td>Shadertoy 32×32×32 single-channel 8-bit gray noise.</td>
+</tr>
+<tr>
+<td><code>"rgba_noise_3d"</code></td>
+<td>Shadertoy 32×32×32 four-channel 8-bit RGBA noise.</td>
+</tr>
+<tr>
+<td><code>"noisevol_lq"</code> or <code>"noisevollq"</code></td>
+<td>Compatibility alias for <code>grey_noise_3d</code>.</td>
+</tr>
+<tr>
+<td><code>"noisevol_hq"</code> or <code>"noisevolhq"</code></td>
+<td>Compatibility alias for <code>rgba_noise_3d</code>.</td>
+</tr>
+<tr>
+<td>Any other non-empty string</td>
+<td>Image filename loaded from the MilkDrop <code>textures</code>
+directory, with <code>sprites</code> as a fallback.</td>
+</tr>
+</tbody>
+</table>
+<p>For an image filename without an extension, the loader tries
+<code>.png</code>, <code>.jpg</code>, <code>.jpeg</code>,
+<code>.bmp</code>, then <code>.dds</code>. Image strings are vertically
+flipped by default; append <code>:novflip</code> or <code>:noflip</code>
+to disable that conversion.</p>
+<p>Volume and cubemap channels use an object:</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span> <span class="dt">&quot;source&quot;</span><span class="fu">:</span> <span class="st">&quot;grey_noise_3d&quot;</span><span class="fu">,</span> <span class="dt">&quot;type&quot;</span><span class="fu">:</span> <span class="st">&quot;volume&quot;</span> <span class="fu">}</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span> <span class="dt">&quot;source&quot;</span><span class="fu">:</span> <span class="st">&quot;rgba_noise_3d&quot;</span><span class="fu">,</span> <span class="dt">&quot;type&quot;</span><span class="fu">:</span> <span class="st">&quot;volume&quot;</span> <span class="fu">}</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span> <span class="dt">&quot;source&quot;</span><span class="fu">:</span> <span class="st">&quot;stoy_forest.dds&quot;</span><span class="fu">,</span> <span class="dt">&quot;type&quot;</span><span class="fu">:</span> <span class="st">&quot;cubemap&quot;</span> <span class="fu">}</span></span></code></pre></div>
+<p><code>type</code> accepts <code>volume</code>/<code>3d</code> or
+<code>cubemap</code>/<code>cube</code>. Volume objects select the named
+deterministic Shadertoy gray or RGBA volume. The old
+<code>noisevol_lq</code> and <code>noisevol_hq</code> names remain
+aliases for gray and RGBA respectively; they do not indicate filtering
+quality. Arbitrary volume files are not loaded. A cubemap
+<code>source</code> is a literal filename and must identify a DDS
+containing a D3D11 texture cube. The conversion script turns its logical
+cubemap names into the local <code>stoy_&lt;source&gt;.dds</code>
+convention; the runtime does not add that prefix. Cubemaps are not
+vertically flipped. Standard DDS face order is +X, -X, +Y, -Y, +Z,
+-Z.</p>
+<h4 id="creating-and-validating-a-cubemap-dds">Creating and Validating a
+Cubemap DDS</h4>
+<p>Use Microsoft DirectXTex's <code>texassemble.exe</code> to combine
+six square images with identical dimensions and formats. Number the
+source images in standard DDS cube face order:</p>
+<table>
+<thead>
+<tr>
+<th>Suffix</th>
+<th>Cube face</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0</code></td>
+<td>+X</td>
+</tr>
+<tr>
+<td><code>1</code></td>
+<td>-X</td>
+</tr>
+<tr>
+<td><code>2</code></td>
+<td>+Y</td>
+</tr>
+<tr>
+<td><code>3</code></td>
+<td>-Y</td>
+</tr>
+<tr>
+<td><code>4</code></td>
+<td>+Z</td>
+</tr>
+<tr>
+<td><code>5</code></td>
+<td>-Z</td>
+</tr>
+</tbody>
+</table>
+<p>For example, create <code>stoy_forest.dds</code> from six PNG files
+in PowerShell:</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\texassemble<span class="op">.</span><span class="fu">exe</span> cube <span class="op">-</span>o stoy_forest<span class="op">.</span><span class="fu">dds</span> `</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    stoy_forest0<span class="op">.</span><span class="fu">png</span> stoy_forest1<span class="op">.</span><span class="fu">png</span> `</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    stoy_forest2<span class="op">.</span><span class="fu">png</span> stoy_forest3<span class="op">.</span><span class="fu">png</span> `</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    stoy_forest4<span class="op">.</span><span class="fu">png</span> stoy_forest5<span class="op">.</span><span class="fu">png</span></span></code></pre></div>
+<p>Export an h-cross preview from the completed DDS:</p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\texassemble<span class="op">.</span><span class="fu">exe</span> h-cross <span class="op">-</span>o stoy_forest_cross<span class="op">.</span><span class="fu">png</span> stoy_forest<span class="op">.</span><span class="fu">dds</span></span></code></pre></div>
+<p>Inspect the cross for continuous edges and correctly oriented sky,
+ground, and horizon features. Mirrored or rotated seams indicate that
+the source faces need reordering or reorientation. The cross image is
+only a validation artifact; place the verified DDS in the MilkDrop
+<code>textures</code> directory.</p>
+<h4 id="sampler-settings">Sampler Settings</h4>
+<p>A sampler object can appear in the pass's parallel
+<code>samplers</code> array or directly inside a structured
+volume/cubemap channel. It supports:</p>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Values</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>filter</code></td>
+<td><code>nearest</code>/<code>point</code>, <code>linear</code>,
+<code>mipmap</code></td>
+<td>Point without mipmaps, linear without mipmaps, or linear with
+mipmaps.</td>
+</tr>
+<tr>
+<td><code>wrap</code></td>
+<td><code>repeat</code>/<code>wrap</code>, <code>clamp</code></td>
+<td>Texture addressing mode.</td>
+</tr>
+<tr>
+<td><code>vflip</code></td>
+<td>Boolean</td>
+<td>Vertically flip a regular 2D image while loading it. Ignored for
+cubemaps and volume textures.</td>
+</tr>
+</tbody>
+</table>
+<p>Without an override, filtering is linear with mipmaps. External
+images and noise textures repeat; audio, keyboard, and buffer channels
+clamp. Keyboard channels default to point filtering without mipmaps. A
+<code>samplers</code> entry is read after its matching channel object
+and therefore takes precedence.</p>
 <h2 id="audio">Audio</h2>
 <p><code>foo_vis_milk2</code> receives audio directly from foobar2000's
 playback engine as floating-point <code>audio_sample</code> values — no
@@ -2072,17 +3013,24 @@ range used by the renderer.</li>
 </ul>
 <h3 id="audio-analysis">Audio Analysis</h3>
 <ul>
-<li><strong>Waveform buffer</strong>: 576 samples per frame (480 used
-for rendering)</li>
+<li><strong>Waveform buffer</strong>: the newest 13 ms of audio each
+frame: 576 samples at 44.1 kHz, other sample rates resampled to 576
+samples (480 used for rendering)</li>
 <li><strong>FFT (beat detection)</strong>: 512 frequency bins,
 fixed</li>
 <li><strong>FFT (pixel-shader spectrum)</strong>: configurable window
 size of 512–8192 samples (default 2048), read via
-<code>GetFFT</code>/<code>get_fft</code>; see the <strong>Image Cache
-and Audio</strong> preferences</li>
+<code>GetFFT</code>/<code>get_fft</code>; see <a
+href="#image-cache-and-audio-analysis">Image Cache and Audio
+Analysis</a></li>
 <li><strong>Frequency bands</strong>: Bass, mid, and treble with both
 immediate and attack-smoothed values</li>
 </ul>
+<p>FFT smoothing is time-based rather than frame-count-based, so its
+response remains consistent at different frame rates. Each visualization
+instance keeps its own RMS normalization state. At high frame rates,
+audio analysis reads overlapping windows so new samples remain available
+even when a frame interval is shorter than the analysis window.</p>
 <h3 id="playback-transport-behavior">Playback Transport Behavior</h3>
 <ul>
 <li><strong>Playing</strong>: waveform data is updated from the
@@ -2127,6 +3075,13 @@ silence instead of snapping to zero.</li>
 </tr>
 </tbody>
 </table>
+<p>The <code>sound(first, end)</code> function (from BeatDrop) returns
+the sum of the spectrum over FFT bins <code>first</code> to
+<code>end - 1</code> of 512, averaged over both channels, for example
+<code>wave_r = sound(0, 32) * 0.01;</code>. The bins span 0 Hz to 22.05
+kHz (half the 44.1 kHz analysis rate). The bounds may be given in either
+order and are clamped to 0–512. It is available in all preset code
+(init, per-frame, per-vertex, custom waves, shapes and sprites).</p>
 <h2 id="messages">Messages</h2>
 <p>The message system displays user-defined text overlays on screen.
 Messages are defined in <code>milk2_msg.ini</code> (located in
@@ -2297,18 +3252,122 @@ double)</td>
 <td><code>time</code></td>
 <td>float</td>
 <td>0.0–999.0</td>
-<td>1.0</td>
+<td>1.5</td>
 <td>Display duration in seconds</td>
 </tr>
 <tr>
 <td><code>fade</code></td>
 <td>float</td>
 <td>0.0–1.0</td>
-<td>0.3</td>
+<td>0.2</td>
 <td>Fraction of <code>time</code> spent fading in</td>
 </tr>
 </tbody>
 </table>
+<h4 id="animation">Animation</h4>
+<p>These keys come from Milkwave and are optional. Without them a
+message behaves as in MilkDrop 2.25c.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Type</th>
+<th>Range</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fadeout</code></td>
+<td>float</td>
+<td>0–<code>time</code></td>
+<td>0</td>
+<td>Seconds spent fading out at the end. A message that fades out leaves
+nothing to burn in.</td>
+</tr>
+<tr>
+<td><code>burntime</code></td>
+<td>float</td>
+<td>0–60</td>
+<td>0</td>
+<td>Seconds the last frame keeps being burned into the image after
+<code>time</code> (0 = a single frame)</td>
+</tr>
+<tr>
+<td><code>startx</code></td>
+<td>float</td>
+<td>0.0–1.0</td>
+<td>-100</td>
+<td>Horizontal position to move from (-100 = no movement)</td>
+</tr>
+<tr>
+<td><code>starty</code></td>
+<td>float</td>
+<td>0.0–1.0</td>
+<td>-100</td>
+<td>Vertical position to move from (-100 = no movement)</td>
+</tr>
+<tr>
+<td><code>movetime</code></td>
+<td>float</td>
+<td>—</td>
+<td>-1</td>
+<td>Seconds to reach <code>x</code>/<code>y</code> (-1 = all of
+<code>time</code>; 0 = no movement)</td>
+</tr>
+<tr>
+<td><code>easemode</code></td>
+<td>integer</td>
+<td>0–2</td>
+<td>2</td>
+<td>Movement easing: 0 = linear, 1 = ease in, 2 = ease out</td>
+</tr>
+<tr>
+<td><code>easefactor</code></td>
+<td>float</td>
+<td>1–5</td>
+<td>2</td>
+<td>Easing strength</td>
+</tr>
+<tr>
+<td><code>shadowoffset</code></td>
+<td>float</td>
+<td>0–50</td>
+<td>2</td>
+<td>Shadow distance in text-texture pixels (0 = no shadow). Unlike
+Milkwave, not scaled by <code>size</code>.</td>
+</tr>
+<tr>
+<td><code>box_alpha</code></td>
+<td>float</td>
+<td>0.0–1.0</td>
+<td>0</td>
+<td>Opacity of a background box (0 = no box). The box replaces the
+shadow.</td>
+</tr>
+<tr>
+<td><code>box_col</code></td>
+<td><code>r,g,b</code></td>
+<td>0–255</td>
+<td><code>0,0,0</code></td>
+<td>Background box color</td>
+</tr>
+<tr>
+<td><code>box_left</code>, <code>box_right</code>, <code>box_top</code>,
+<code>box_bottom</code></td>
+<td>float</td>
+<td>0–10</td>
+<td>1</td>
+<td>Box margins, as multiples of the default</td>
+</tr>
+</tbody>
+</table>
+<p><code>fade</code> stays a fraction of <code>time</code> for
+compatibility with existing <code>milk2_msg.ini</code> files; Milkwave's
+<code>fade</code> is in seconds. Milkwave's default
+<code>burntime</code> is 0.1 seconds. The box is sized from the whole
+text texture rather than the text itself, like Milkwave.</p>
 <h4 id="per-message-font-overrides">Per-Message Font Overrides</h4>
 <p>Any message can override its referenced font's properties inline:</p>
 <table>
@@ -2378,32 +3437,33 @@ double)</td>
 </tbody>
 </table>
 <h3 id="example">Example</h3>
-<div class="sourceCode" id="cb2"><pre
-class="sourceCode ini"><code class="sourceCode ini"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[font00]</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="dt">face</span><span class="ot">=</span><span class="st">arial</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="dt">bold</span><span class="ot">=</span><span class="dv">1</span></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="dt">ital</span><span class="ot">=</span><span class="dv">0</span></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="kw">[message00]</span></span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="dt">text</span><span class="ot">=</span><span class="st">This is a test...</span></span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="dt">font</span><span class="ot">=</span><span class="dv">0</span></span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="dt">fade</span><span class="ot">=</span><span class="fl">0.4</span></span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="dt">time</span><span class="ot">=</span><span class="fl">1.2</span></span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="dt">size</span><span class="ot">=</span><span class="dv">50</span></span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="dt">growth</span><span class="ot">=</span><span class="fl">2.0</span></span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="dt">x</span><span class="ot">=</span><span class="fl">0.5</span></span>
-<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="dt">y</span><span class="ot">=</span><span class="fl">0.2</span></span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[font00]</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="dt">face</span><span class="ot">=</span><span class="st">arial</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="dt">bold</span><span class="ot">=</span><span class="dv">1</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="dt">ital</span><span class="ot">=</span><span class="dv">0</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="kw">[message00]</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="dt">text</span><span class="ot">=</span><span class="st">This is a test...</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="dt">font</span><span class="ot">=</span><span class="dv">0</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="dt">fade</span><span class="ot">=</span><span class="fl">0.4</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="dt">time</span><span class="ot">=</span><span class="fl">1.2</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="dt">size</span><span class="ot">=</span><span class="dv">50</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="dt">growth</span><span class="ot">=</span><span class="fl">2.0</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a><span class="dt">x</span><span class="ot">=</span><span class="fl">0.5</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a><span class="dt">y</span><span class="ot">=</span><span class="fl">0.2</span></span></code></pre></div>
 <h2 id="sprites">Sprites</h2>
 <p>Sprites are animated image overlays managed via
 <code>milk2_img.ini</code> (located in <code>milkdrop2\</code>). Each
 sprite has an image file, blend mode, position, scale, rotation, and
-programmable animation code using EEL expressions. Up to 16 sprites can
+programmable animation code using EEL expressions. Up to 64 sprites can
 be on screen simultaneously, and up to 100 runtime sprite definitions
 (00–99) can exist in the file.</p>
 <p>Album art uses the same sprite system via a special
 <code>[img100]</code> section. Sprite ID <code>100</code> is reserved
-for album art and is the only sprite that persists across preset
-changes.</p>
+for album art. Loading a preset with embedded sprites replaces the
+running sprites, except the album art; otherwise sprites keep running
+across preset changes.</p>
 <p>The file uses the same INI comment conventions as
 <code>milk2_msg.ini</code>: lines starting with
 <strong><code>;</code></strong> are comments (see <a
@@ -2431,7 +3491,7 @@ href="#file-format">File Format</a> above).</p>
 </tr>
 <tr>
 <td><code>.tga</code></td>
-<td>Targa</td>
+<td>Targa (only with a third-party WIC codec installed)</td>
 </tr>
 <tr>
 <td><code>.dds</code></td>
@@ -2439,9 +3499,11 @@ href="#file-format">File Format</a> above).</p>
 </tr>
 </tbody>
 </table>
-<p>Use <code>.jpg</code> for automatic extension probing. Explicit
-<code>img=</code> paths can also use
-<code>.jpeg</code>/<code>.jfif</code> when supported by WIC codecs.</p>
+<p>DDS files load directly; other images load through Windows Imaging
+Component (WIC), so <code>.jpeg</code>, <code>.jfif</code>,
+<code>.gif</code>, <code>.tif</code> and formats of other installed WIC
+codecs also work. The <code>img=</code> path must include the extension;
+it is not probed.</p>
 <h3 id="image-file-paths">Image File Paths</h3>
 <p>The <code>img=</code> line is mandatory for normal runtime sprite
 slots (<code>img00</code>-<code>img99</code>). Paths can be relative or
@@ -2492,14 +3554,15 @@ current track artwork (embedded metadata or <strong>Artwork display
 format</strong>), so <code>img=</code> is not required.</p>
 <h3 id="texture-memory-notes">Texture Memory Notes</h3>
 <ul>
-<li>Textures can be up to 2048×2048 and do not need to be square.</li>
-<li>Dimensions in memory are rounded up to the next power of two (e.g.,
-500×60 becomes 512×64).</li>
+<li>Images larger than 4096 pixels on either side are scaled down to fit
+when loaded, keeping their aspect ratio. DDS files load as stored.</li>
+<li>Textures keep their dimensions in memory and do not need to be
+square or a power of two.</li>
 <li>Large textures consume significant video memory and reduce frame
 rate. <strong>256×256</strong> is recommended; <strong>512×512</strong>
 maximum.</li>
-<li>If video memory is insufficient, the texture is downsampled (as low
-as 16×16) to fit.</li>
+<li>If video memory runs out while a preset texture loads, the oldest
+unused preset textures are freed and the load is retried.</li>
 <li>The sprite manager supports <strong>instancing</strong>: multiple
 sprites using the same image share a single texture in memory.</li>
 <li>Textures are freed immediately when all sprites referencing them
@@ -2520,7 +3583,7 @@ expire.</li>
 </tr>
 <tr>
 <td>SHIFT+K</td>
-<td>Sprite kill mode</td>
+<td>Sprite kill mode (type 00–99 to remove that sprite)</td>
 </tr>
 <tr>
 <td>CTRL+K</td>
@@ -2532,15 +3595,15 @@ expire.</li>
 </tr>
 <tr>
 <td>DELETE</td>
-<td>Delete a sprite</td>
+<td>Delete the newest sprite (sprite mode)</td>
 </tr>
 <tr>
 <td>SHIFT+DELETE</td>
-<td>Delete oldest sprite</td>
+<td>Delete the oldest sprite (sprite mode)</td>
 </tr>
 <tr>
 <td>CTRL+SHIFT+DELETE</td>
-<td>Clear all sprites</td>
+<td>Clear all sprites (sprite mode)</td>
 </tr>
 </tbody>
 </table>
@@ -2577,7 +3640,7 @@ code.</p>
 </tr>
 <tr>
 <td><code>progress</code></td>
-<td>Progress through the current preset (0.0–1.0)</td>
+<td>Progress of the blend into the current preset (0.0–1.0)</td>
 </tr>
 <tr>
 <td><code>bass</code>, <code>mid</code>, <code>treb</code></td>
@@ -2672,18 +3735,38 @@ images may cause banding artifacts on some hardware.</td>
 <tr>
 <td><code>done</code></td>
 <td>0 or 1</td>
-<td>Set to nonzero to terminate the sprite and free its resources.
-Example: <code>done=above(frame,500);</code> terminates after 500
-frames. Use <code>time</code> or <code>frame/fps</code> for
-framerate-independent timing.</td>
+<td>Set to nonzero to terminate the sprite: it is drawn (and burned in)
+one last time, then removed and its resources freed. Example:
+<code>done=above(frame,500);</code> terminates after 500 frames. Use
+<code>time</code> or <code>frame/fps</code> for framerate-independent
+timing.</td>
 </tr>
 <tr>
 <td><code>burn</code></td>
 <td>0 or 1</td>
-<td>If nonzero, the sprite burns into MilkDrop's background animation.
-Set to 1 continuously for trailing effects, or set to 1 only on the last
-frame (with <code>done=1</code>) for a one-time burn-in like song
-titles.</td>
+<td>If nonzero (the default), the sprite burns into MilkDrop's
+background animation. Set to 1 continuously for trailing effects, or set
+to 1 only on the last frame (with <code>done=1</code>) for a one-time
+burn-in like song titles.</td>
+</tr>
+<tr>
+<td><code>layer</code></td>
+<td>0–4</td>
+<td>When the sprite is drawn: 0 = on top (default), 1 = deepest, 2 =
+after the custom shapes, 3 = after the custom waves, 4 = after the
+waveform</td>
+</tr>
+<tr>
+<td><code>rotmode</code></td>
+<td>0, 1 or 2</td>
+<td>0 = use <code>rot</code> only (default); 1 = also spin clockwise, 2
+= counterclockwise, at <code>speed</code></td>
+</tr>
+<tr>
+<td><code>speed</code></td>
+<td>float</td>
+<td>Spin speed for <code>rotmode</code> 1 and 2 (default 1; 0.1 = 1 RPM;
+negative reverses), clamped to ±100</td>
 </tr>
 </tbody>
 </table>
@@ -2764,8 +3847,8 @@ others are opaque. Requires <code>colorkey=0xRRGGBB</code> line.</td>
 <h4 id="color-key-details">Color Key Details</h4>
 <p>When <code>blendmode = 4</code>, a <code>colorkey</code> line is
 required:</p>
-<div class="sourceCode" id="cb3"><pre
-class="sourceCode ini"><code class="sourceCode ini"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="dt">colorkey</span><span class="ot">=</span><span class="st">0x000000</span></span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="dt">colorkey</span><span class="ot">=</span><span class="st">0x000000</span></span></code></pre></div>
 <p>The value is a 24-bit hexadecimal color (<code>0xRRGGBB</code>):</p>
 <ul>
 <li><code>0x000000</code> — black is transparent</li>
@@ -2785,22 +3868,20 @@ and for compatible MilkDrop 3 preset states.</p>
 (<code>img100</code>)</h3>
 <p>To customize album-art motion/compositing, script
 <code>[img100]</code> in <code>milk2_img.ini</code>.</p>
-<p>Regression note: during the initial MilkDrop 3 blend-mode parity
-update, scripted <code>img100</code> behavior could be bypassed, which
-caused artwork to appear centered on-screen. This has been restored for
-the next release.</p>
-<div class="sourceCode" id="cb4"><pre
-class="sourceCode ini"><code class="sourceCode ini"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[img100]</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="dt">init_1</span><span class="ot">=</span><span class="st">blendmode = 3;</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="dt">init_2</span><span class="ot">=</span><span class="st">x = -100;</span></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="dt">init_3</span><span class="ot">=</span><span class="st">orig_y = 0.5;</span></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="dt">code_1</span><span class="ot">=</span><span class="st">time_to_reset = below(x,-0.5);</span></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="dt">code_2</span><span class="ot">=</span><span class="st">x = x*(1-time_to_reset) + time_to_reset*(1.5 + 0.01*rand(100) + 3);</span></span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="dt">code_3</span><span class="ot">=</span><span class="st">orig_y = orig_y*(1-time_to_reset) + time_to_reset*(0.3 + 0.4*0.01*rand(100));</span></span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="dt">code_4</span><span class="ot">=</span><span class="st">sx = sx*(1-time_to_reset) + time_to_reset*(0.25 + 0.4*0.01*rand(100));</span></span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="dt">code_5</span><span class="ot">=</span><span class="st">sy = sx;</span></span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="dt">code_6</span><span class="ot">=</span><span class="st">x = x - 0.008 + 0.0033*sin(time*1.371);</span></span>
-<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="dt">code_7</span><span class="ot">=</span><span class="st">y = orig_y + 0.12*sin(time*1.9);</span></span></code></pre></div>
+<p>Scripted <code>img100</code> code controls the artwork's motion and
+blending; without it, the artwork is shown centered.</p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[img100]</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="dt">init_1</span><span class="ot">=</span><span class="st">blendmode = 3;</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="dt">init_2</span><span class="ot">=</span><span class="st">x = -100;</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="dt">init_3</span><span class="ot">=</span><span class="st">orig_y = 0.5;</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="dt">code_1</span><span class="ot">=</span><span class="st">time_to_reset = below(x,-0.5);</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="dt">code_2</span><span class="ot">=</span><span class="st">x = x*(1-time_to_reset) + time_to_reset*(1.5 + 0.01*rand(100) + 3);</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="dt">code_3</span><span class="ot">=</span><span class="st">orig_y = orig_y*(1-time_to_reset) + time_to_reset*(0.3 + 0.4*0.01*rand(100));</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="dt">code_4</span><span class="ot">=</span><span class="st">sx = sx*(1-time_to_reset) + time_to_reset*(0.25 + 0.4*0.01*rand(100));</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a><span class="dt">code_5</span><span class="ot">=</span><span class="st">sy = sx;</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a><span class="dt">code_6</span><span class="ot">=</span><span class="st">x = x - 0.008 + 0.0033*sin(time*1.371);</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a><span class="dt">code_7</span><span class="ot">=</span><span class="st">y = orig_y + 0.12*sin(time*1.9);</span></span></code></pre></div>
 <h2 id="track-info">Track Info</h2>
 <p><code>foo_vis_milk2</code> displays current track information using
 foobar2000's title format system. The format string is configurable in
@@ -2819,9 +3900,10 @@ expression-based definitions:</p>
 <ul>
 <li><strong>Init code</strong>: Runs once when the preset loads</li>
 <li><strong>Per-frame code</strong>: Runs every frame to update shape
-parameters</li>
-<li><strong>Per-vertex code</strong>: Runs for each vertex of the
-shape</li>
+parameters, once for each instance</li>
+<li><strong>Instances</strong>: <code>num_inst</code> copies of the
+shape (clamped to 0–1024 when a preset loads), each seeing its number in
+<code>instance</code></li>
 </ul>
 <p>Shapes are drawn into the render target with alpha blending or
 additive blending.</p>
@@ -2849,8 +3931,15 @@ presets or sharing them independently.</p>
 <h2 id="screenshots">Screenshots</h2>
 <ul>
 <li><strong>PRINT SCREEN</strong>, <strong>CTRL+F12</strong>, or
-<strong>CTRL+Left Click</strong>: Saves a PNG screenshot</li>
-<li>Output directory: <code>milkdrop2\screenshots\</code></li>
+<strong>CTRL+Left Click</strong>: Saves a screenshot</li>
+<li>Format: <strong>PNG</strong> normally; <strong>JPEG XR</strong>
+(<code>.jxr</code>, FP16 scRGB) when HDR output is active, so highlights
+above SDR white are preserved instead of clipped. View <code>.jxr</code>
+files in an HDR-aware viewer (e.g., the Windows <strong>Photos</strong>
+app) on an HDR display.</li>
+<li>Output directory: <code>milkdrop2\screenshots\</code>, with names
+like <code>milk2_20261210_223015_042.png</code> (local date, time and
+milliseconds)</li>
 </ul>
 <h2 id="preset-variables">Preset Variables</h2>
 <h3 id="read-only-variables-1">Read-Only Variables</h3>
@@ -2901,11 +3990,31 @@ presets or sharing them independently.</p>
 </tr>
 <tr>
 <td><code>mousex</code>, <code>mousey</code></td>
-<td>Mouse position</td>
+<td>Mouse position: −1 (left/bottom) to 1 (right/top); −2 when the
+cursor is outside the window. BeatDrop presets expect 0 to 1 (−1
+outside): convert with <code>x*0.5+0.5</code>.</td>
 </tr>
 <tr>
 <td><code>mousedown</code>, <code>mouseclick</code></td>
-<td>Mouse button state</td>
+<td>Mouse button held / just clicked (0 or 1)</td>
+</tr>
+<tr>
+<td><code>year</code>, <code>month</code>, <code>day</code>,
+<code>weekday</code>, <code>hour</code>, <code>minute</code>,
+<code>second</code>, <code>milliseconds</code>,
+<code>totalseconds</code></td>
+<td>Local date and time (per-frame code only)</td>
+</tr>
+<tr>
+<td><code>ctrlup</code>, <code>ctrldn</code>, <code>ctrllt</code>,
+<code>ctrlrt</code></td>
+<td>1 while CTRL+UP, CTRL+DOWN, CTRL+LEFT or CTRL+RIGHT is held,
+otherwise 0</td>
+</tr>
+<tr>
+<td><code>pad_*</code></td>
+<td>Game controller input (see <a href="#game-controllers">Game
+Controllers</a>)</td>
 </tr>
 </tbody>
 </table>
@@ -2994,23 +4103,40 @@ presets or sharing them independently.</p>
 <td>Video echo</td>
 </tr>
 <tr>
-<td><code>darken_center</code>, <code>wrap</code>,
-<code>invert</code></td>
+<td><code>darken_center</code>, <code>wrap</code>, <code>invert</code>,
+<code>brighten</code>, <code>darken</code>, <code>solarize</code></td>
 <td>Additional effects</td>
 </tr>
 <tr>
+<td><code>blur1_min</code>, <code>blur1_max</code>,
+<code>blur2_min</code>, <code>blur2_max</code>, <code>blur3_min</code>,
+<code>blur3_max</code>, <code>blur1_edge_darken</code></td>
+<td>Blur ranges and edge darkening</td>
+</tr>
+<tr>
+<td><code>monitor</code></td>
+<td>Value shown in the debug info overlay, for debugging presets</td>
+</tr>
+<tr>
 <td><code>t1</code>–<code>t8</code></td>
-<td>Temporary per-frame variables</td>
+<td>Custom wave and shape variables (passed from their init code to
+their per-frame and per-point code)</td>
 </tr>
 <tr>
 <td><code>q1</code>–<code>q64</code></td>
-<td>User variables (passed from init to per-frame)</td>
+<td>User variables (passed from init and per-frame code to per-vertex
+code, custom waves and shapes)</td>
 </tr>
 </tbody>
 </table>
 <h2 id="ipc">IPC</h2>
-<p><code>foo_vis_milk2</code> supports inter-process communication via
-the <code>WM_MILK2</code> window message for external control:</p>
+<p>The MilkDrop engine queries its host with Winamp-style IPC messages,
+which <code>foo_vis_milk2</code> answers on the visualization window as
+the <code>WM_MILK2</code> (<code>WM_USER</code>) message using
+foobar2000's playback and playlist APIs. They are internal, not an
+interface for external control; use the <a
+href="#named-pipe-remote-control">named pipe remote control</a>
+instead.</p>
 <table>
 <thead>
 <tr>
@@ -3021,35 +4147,799 @@ the <code>WM_MILK2</code> window message for external control:</p>
 <tbody>
 <tr>
 <td><code>IPC_GETVERSION</code></td>
-<td>Plugin version</td>
+<td>Always returns 1</td>
 </tr>
 <tr>
 <td><code>IPC_GETVERSIONSTRING</code></td>
-<td>Version string</td>
+<td>foobar2000 version string</td>
 </tr>
 <tr>
 <td><code>IPC_ISPLAYING</code></td>
-<td>Playback state (playing/paused/stopped)</td>
+<td>Playback state: 1 = playing, 3 = paused, 0 = stopped</td>
 </tr>
 <tr>
 <td><code>IPC_SETPLAYLISTPOS</code></td>
-<td>Set current playlist position</td>
+<td>Selects the engine's playlist position in the active playlist</td>
 </tr>
 <tr>
 <td><code>IPC_GETLISTLENGTH</code></td>
-<td>Get playlist length</td>
+<td>Active playlist length</td>
 </tr>
 <tr>
 <td><code>IPC_GETLISTPOS</code></td>
-<td>Get current position</td>
+<td>Playing track's position in the active playlist, or -1</td>
 </tr>
 <tr>
 <td><code>IPC_GETPLAYLISTTITLEW</code></td>
-<td>Formatted title of a track</td>
+<td>Formatted title of an active playlist track</td>
 </tr>
 <tr>
 <td><code>IPC_GET_PLAYING_TITLE</code></td>
-<td>Currently playing title</td>
+<td>Formatted title of the playing track</td>
+</tr>
+<tr>
+<td><code>IPC_GETOUTPUTTIME</code></td>
+<td>Playback position (ms) or track length (s or ms)</td>
+</tr>
+<tr>
+<td><code>IPC_GETPLUGINDIRECTORYW</code></td>
+<td>Plugin directory</td>
+</tr>
+<tr>
+<td><code>IPC_GETINIDIRECTORYW</code></td>
+<td>Configuration directory</td>
+</tr>
+<tr>
+<td><code>IPC_FETCH_ALBUMART</code></td>
+<td>Album art for the <code>img100</code> sprite</td>
+</tr>
+<tr>
+<td><code>IPC_LAUNCH_SONGTITLE</code></td>
+<td>Starts the song title animation</td>
+</tr>
+<tr>
+<td><code>IPC_LAUNCH_FORTUNE</code></td>
+<td>Runs the <strong>Message executable</strong> for message 99</td>
+</tr>
+</tbody>
+</table>
+<h2 id="configuration-guids">Configuration GUIDs</h2>
+<p>The component identifies itself, its preferences, and every persisted
+setting to foobar2000 through fixed GUIDs. These are internal
+identifiers of interest primarily to developers and for troubleshooting
+configuration state.</p>
+<p>Entries marked <em>Reserved</em> are allocated but currently
+inactive; the GUIDs remain reserved so the identifiers are not reused.
+Entries marked <em>Removed</em> are no longer defined or stored; they
+are listed so their GUIDs are not reused either. Symbol names are the
+<code>guid_*</code> identifiers used in the source. Type prefixes on the
+underlying settings follow Hungarian notation: <code>sz</code> is a
+string, <code>b</code> is Boolean, <code>n</code> is an integer,
+<code>f</code> is a float, and <code>st</code> is a struct.</p>
+<h3 id="component-registration">Component Registration</h3>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>GUID</th>
+<th>Status</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>milk2</code></td>
+<td><code>204B0345-4DF5-4B47-ADD3-989F811BD9A5</code></td>
+<td>Active</td>
+<td>Visualization UI element (component) class.</td>
+</tr>
+<tr>
+<td><code>milk2_preferences</code></td>
+<td><code>5FEADEC6-37F3-4EBF-B3FD-5711FAE3A3E8</code></td>
+<td>Active</td>
+<td>Component preferences page.</td>
+</tr>
+<tr>
+<td><code>VisMilk2LangGUID</code></td>
+<td><code>C5D175F1-E4E4-47EE-B85C-4EDC6B026A35</code></td>
+<td>Reserved</td>
+<td>Language/localization identifier.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="settings-controlled-in-preferences-page">Settings Controlled in
+Preferences Page</h3>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>GUID</th>
+<th>Status</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cfg_bPresetLockOnAtStartup</code></td>
+<td><code>8A6C8C08-C298-4485-B9B5-A31DD4EDFA4B</code></td>
+<td>Active</td>
+<td>Boolean; start with preset lock on.</td>
+</tr>
+<tr>
+<td><code>cfg_bPreventScollLockHandling</code></td>
+<td><code>96BA1B84-1FF3-47D3-819F-35A7DBFFDE37</code></td>
+<td>Removed</td>
+<td>Boolean; do not intercept the Scroll Lock key.</td>
+</tr>
+<tr>
+<td><code>cfg_bAutoLockPresetWhenNoMusic</code></td>
+<td><code>E3BDC4CE-496C-47D2-91BF-582B748443E6</code></td>
+<td>Active</td>
+<td>Boolean; auto-lock preset when no music plays.</td>
+</tr>
+<tr>
+<td><code>cfg_bWarningsDisabled</code></td>
+<td><code>79F08D12-115D-4FD1-94AB-087193D3AC7C</code></td>
+<td>Active</td>
+<td>Boolean; hide on-screen warnings.</td>
+</tr>
+<tr>
+<td><code>cfg_bEnableRating</code></td>
+<td><code>99902062-E27A-483C-8083-E27B85EC5E7A</code></td>
+<td>Active</td>
+<td>Boolean; enable the preset rating system.</td>
+</tr>
+<tr>
+<td><code>cfg_max_fps</code></td>
+<td><code>2C669890-66FB-4419-A9B7-93C824F2FD19</code></td>
+<td>Active</td>
+<td>Integer; maximum frame rate (0 = unlimited).</td>
+</tr>
+<tr>
+<td><code>cfg_bShowPressF1ForHelp</code></td>
+<td><code>4C2E81AB-FBDE-4C22-8195-E91F7409599C</code></td>
+<td>Active</td>
+<td>Boolean; show the "Press F1 for Help" hint.</td>
+</tr>
+<tr>
+<td><code>cfg_allow_page_tearing</code></td>
+<td><code>01DF637D-B5EE-455D-A6E6-1561944FFE60</code></td>
+<td>Active</td>
+<td>Boolean; allow page tearing.</td>
+</tr>
+<tr>
+<td><code>cfg_span_all_monitors_fs</code></td>
+<td><code>40B4B1F8-26E2-4C63-B5A8-1927D6534963</code></td>
+<td>Active</td>
+<td>Boolean; span all monitors in fullscreen.</td>
+</tr>
+<tr>
+<td><code>cfg_fTimeBetweenPresets</code></td>
+<td><code>D6B27268-0457-411A-BC48-56DB1760372C</code></td>
+<td>Active</td>
+<td>Float; minimum time between presets.</td>
+</tr>
+<tr>
+<td><code>cfg_fTimeBetweenPresetsRand</code></td>
+<td><code>7A1DF54C-82BB-4E71-9C8E-8FF10B86DD4E</code></td>
+<td>Active</td>
+<td>Float; extra random time between presets.</td>
+</tr>
+<tr>
+<td><code>cfg_fBlendTimeAuto</code></td>
+<td><code>53F17431-FBF0-47A6-B16C-63C8A7A880BE</code></td>
+<td>Active</td>
+<td>Float; automatic (soft-cut) blend time.</td>
+</tr>
+<tr>
+<td><code>cfg_fBlendTimeUser</code></td>
+<td><code>901D5B5C-5038-4236-8BD3-6A5342D24523</code></td>
+<td>Active</td>
+<td>Float; user (hard-cut) blend time.</td>
+</tr>
+<tr>
+<td><code>cfg_nBlendPattern</code></td>
+<td><code>191EA8D4-4C30-4F4C-A946-CACE2B2D3269</code></td>
+<td>Active</td>
+<td>Integer; preset blend pattern.</td>
+</tr>
+<tr>
+<td><code>cfg_fHardCutHalflife</code></td>
+<td><code>EE9F3690-5383-4358-8830-6D08E5043634</code></td>
+<td>Active</td>
+<td>Float; minimum time between hard cuts.</td>
+</tr>
+<tr>
+<td><code>cfg_fHardCutLoudnessThresh</code></td>
+<td><code>5DC9F051-F880-43DF-B48C-DF781566F35E</code></td>
+<td>Active</td>
+<td>Float; hard-cut loudness threshold.</td>
+</tr>
+<tr>
+<td><code>cfg_bHardCutsDisabled</code></td>
+<td><code>5D1A0E92-3F95-410C-AD66-B4A5FA4FDCF4</code></td>
+<td>Active</td>
+<td>Boolean; disable beat-triggered hard cuts.</td>
+</tr>
+<tr>
+<td><code>cfg_nHardCutMode</code></td>
+<td><code>315111A3-DC30-42D5-BFF3-A3AF6AD8E9C4</code></td>
+<td>Active</td>
+<td>Integer; hard-cut mode.</td>
+</tr>
+<tr>
+<td><code>cfg_fBeatSensitivity</code></td>
+<td><code>F43955BC-2CE5-4295-B6AC-07FA9F59E4D2</code></td>
+<td>Active</td>
+<td>Float; beat sensitivity.</td>
+</tr>
+<tr>
+<td><code>cfg_n16BitGamma</code></td>
+<td><code>350BA0D5-EE5B-4886-9603-7FD4F5F81B10</code></td>
+<td>Removed</td>
+<td>Integer; 16-bit gamma.</td>
+</tr>
+<tr>
+<td><code>cfg_bAutoGamma</code></td>
+<td><code>E40B6E03-DEEA-4515-96B2-D0E0E68B5886</code></td>
+<td>Removed</td>
+<td>Boolean; automatic gamma.</td>
+</tr>
+<tr>
+<td><code>cfg_nMaxImages</code></td>
+<td><code>779DA878-F890-4DD5-9BB1-B8FC643D0AFB</code></td>
+<td>Removed</td>
+<td>Integer; maximum cached images.</td>
+</tr>
+<tr>
+<td><code>cfg_nMaxBytes</code></td>
+<td><code>904342AE-2844-4970-9C02-8EC4CC75269F</code></td>
+<td>Active</td>
+<td>Integer; maximum texture cache bytes.</td>
+</tr>
+<tr>
+<td><code>cfg_nMaxPSVersion</code></td>
+<td><code>CB39278B-4C19-4931-9263-631F6924F1C4</code></td>
+<td>Active</td>
+<td>Integer; maximum pixel shader version.</td>
+</tr>
+<tr>
+<td><code>cfg_bSongTitleAnims</code></td>
+<td><code>7FF565AA-8402-4AE0-99C7-1118441DEEC2</code></td>
+<td>Active</td>
+<td>Boolean; enable song title animations.</td>
+</tr>
+<tr>
+<td><code>cfg_fSongTitleAnimDuration</code></td>
+<td><code>E539E22C-2C41-4238-AEA9-5225DA29BACF</code></td>
+<td>Active</td>
+<td>Float; song title animation duration.</td>
+</tr>
+<tr>
+<td><code>cfg_fTimeBetweenRandomSongTitles</code></td>
+<td><code>BEA5F8E5-48D1-4063-A1F2-9D02FD33CE4D</code></td>
+<td>Active</td>
+<td>Float; time between random song titles.</td>
+</tr>
+<tr>
+<td><code>cfg_fTimeBetweenRandomCustomMsgs</code></td>
+<td><code>D7778394-8ED4-4D0B-B8EC-2E1DFB254974</code></td>
+<td>Active</td>
+<td>Float; time between random custom messages.</td>
+</tr>
+<tr>
+<td><code>cfg_nCanvasStretch</code></td>
+<td><code>CE121917-C83D-4A0B-B74C-56F83C97BE6C</code></td>
+<td>Active</td>
+<td>Integer; canvas stretch.</td>
+</tr>
+<tr>
+<td><code>cfg_nGridX</code></td>
+<td><code>ACF37191-FBB4-4FFA-9524-D117BA110447</code></td>
+<td>Active</td>
+<td>Integer; warp mesh size (GridX).</td>
+</tr>
+<tr>
+<td><code>cfg_nTexSizeX</code></td>
+<td><code>A2CD1E44-9056-4A2C-979E-5BA45234803E</code></td>
+<td>Active</td>
+<td>Integer; internal render target size.</td>
+</tr>
+<tr>
+<td><code>cfg_nTexBitsPerCh</code></td>
+<td><code>AB5A6D53-B4C9-41C3-A566-1D8390DB1EFA</code></td>
+<td>Active</td>
+<td>Integer; texture bits per channel.</td>
+</tr>
+<tr>
+<td><code>cfg_szTitleFormat</code></td>
+<td><code>CA37E590-B292-43B5-A234-3DBA21A7A0DB</code></td>
+<td>Active</td>
+<td>String; title format string.</td>
+</tr>
+<tr>
+<td><code>cfg_szArtworkFormat</code></td>
+<td><code>DCBF8993-9FE7-4B34-8B6E-34A85B22E1D4</code></td>
+<td>Active</td>
+<td>String; artwork display format.</td>
+</tr>
+<tr>
+<td><code>cfg_szLastPreset</code></td>
+<td><code>54C1D3D8-07F4-46BC-B014-44603AE62031</code></td>
+<td>Removed</td>
+<td>String; last-used preset. Now saved per instance in the element
+configuration.</td>
+</tr>
+<tr>
+<td><code>cfg_bSkipCompShader</code></td>
+<td><code>A9220355-1382-41F3-BD41-7EB30E94A642</code></td>
+<td>Removed</td>
+<td>Boolean; skip composite shader.</td>
+</tr>
+<tr>
+<td><code>cfg_bRecursivePresets</code></td>
+<td><code>A4E72C1B-3D8F-4A91-B562-7C01D94EFB33</code></td>
+<td>Active</td>
+<td>Boolean; include presets from subdirectories.</td>
+</tr>
+<tr>
+<td><code>cfg_bShaderCaching</code></td>
+<td><code>66F733E2-145C-423C-9B73-A0DD58B8065E</code></td>
+<td>Active</td>
+<td>Boolean; cache compiled shader bytecode.</td>
+</tr>
+<tr>
+<td><code>cfg_bScreenDependentRender</code></td>
+<td><code>D32A8F61-503B-424C-BB86-D808ECC006D5</code></td>
+<td>Active</td>
+<td>Boolean; screen-dependent rendering.</td>
+</tr>
+<tr>
+<td><code>cfg_bAutoLoadEmbeddedSprites</code></td>
+<td><code>505F21BF-D239-4397-8B29-732E9141EAAA</code></td>
+<td>Active</td>
+<td>Boolean; auto-load embedded sprites.</td>
+</tr>
+<tr>
+<td><code>cfg_bBeatSensitivityControl</code></td>
+<td><code>B3174BFD-342A-4D9A-989C-3D8586853873</code></td>
+<td>Active</td>
+<td>Boolean; runtime beat sensitivity control.</td>
+</tr>
+<tr>
+<td><code>cfg_nTimeResetInterval</code></td>
+<td><code>EEC17753-58BB-434A-BC88-BBBC8B8223A4</code></td>
+<td>Active</td>
+<td>Integer; internal time reset interval.</td>
+</tr>
+<tr>
+<td><code>cfg_nBassMid</code></td>
+<td><code>0BFAEF47-5C5C-4570-97F3-DA406CEA0C32</code></td>
+<td>Active</td>
+<td>Integer; bass/mid frequency boundary.</td>
+</tr>
+<tr>
+<td><code>cfg_nMidTreb</code></td>
+<td><code>9B30E8B6-B40A-4352-AB39-808A745CF979</code></td>
+<td>Active</td>
+<td>Integer; mid/treble frequency boundary.</td>
+</tr>
+<tr>
+<td><code>cfg_nFFTSize</code></td>
+<td><code>3F2A9C1E-7B64-4E58-9A21-5D8C7E0F1B42</code></td>
+<td>Active</td>
+<td>Integer; FFT window size.</td>
+</tr>
+<tr>
+<td><code>cfg_stFontInfo</code></td>
+<td><code>9794DB85-A1CF-4532-9E1B-56ECED22243A</code></td>
+<td>Active</td>
+<td>Struct; on-screen font configuration.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="settings-controlled-in-advanced-preferences">Settings Controlled
+in Advanced Preferences</h3>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>GUID</th>
+<th>Status</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>advconfig_branch</code></td>
+<td><code>D7AB1CD7-7956-4497-9B1D-74787EDE1DBC</code></td>
+<td>Active</td>
+<td>Advanced preferences branch (tree node).</td>
+</tr>
+<tr>
+<td><code>cfg_bDebugOutput</code></td>
+<td><code>0808A73C-8857-4472-AD49-DB1A484E3F05</code></td>
+<td>Active</td>
+<td>Boolean; debug console output.</td>
+</tr>
+<tr>
+<td><code>cfg_bMenuDescriptions</code></td>
+<td><code>3EF81B2A-6D8A-4AD2-9FD7-6B742A9C5311</code></td>
+<td>Active</td>
+<td>Boolean; context-menu descriptions.</td>
+</tr>
+<tr>
+<td><code>cfg_szPresetDir</code></td>
+<td><code>FA9E467B-FE6D-4D79-8398-CD3D8BF47A63</code></td>
+<td>Active</td>
+<td>String; preset directory override.</td>
+</tr>
+<tr>
+<td><code>cfg_bFixLegacyShaders</code></td>
+<td><code>F0B1F19E-0CCE-49BB-AB93-829A8F808010</code></td>
+<td>Active</td>
+<td>Boolean; DX9-to-DX11 shader compatibility fixes.</td>
+</tr>
+<tr>
+<td><code>cfg_bShaderWarningsAsErrors</code></td>
+<td><code>363F4314-3250-4078-B88A-2F2A538795AD</code></td>
+<td>Active</td>
+<td>Boolean; treat shader warnings as errors.</td>
+</tr>
+<tr>
+<td><code>cfg_bClearShaderCacheOnExit</code></td>
+<td><code>C38BF8D2-95F0-45FE-9B86-1EC8CB5137C6</code></td>
+<td>Active</td>
+<td>Boolean; clear shader cache on exit.</td>
+</tr>
+<tr>
+<td><code>cfg_bCustomShaderFiles</code></td>
+<td><code>DB5C7C5B-2E28-4EBD-93D5-F21F1090AD94</code></td>
+<td>Active</td>
+<td>Boolean; override built-in shaders with files from
+<code>milkdrop2\data\</code>.</td>
+</tr>
+<tr>
+<td><code>cfg_szFortuneExe</code></td>
+<td><code>AEC00E61-57E8-4D8A-B83F-3859DE883911</code></td>
+<td>Active</td>
+<td>String; message executable path (slot 99).</td>
+</tr>
+<tr>
+<td><code>cfg_szFortuneArgs</code></td>
+<td><code>615FE889-8F58-42D7-9F74-5F52433C884F</code></td>
+<td>Active</td>
+<td>String; message executable arguments.</td>
+</tr>
+<tr>
+<td><code>cfg_bRemoteControl</code></td>
+<td><code>1DE563E8-3479-4500-8B98-2F2E6DE84F38</code></td>
+<td>Active</td>
+<td>Boolean; named-pipe remote control.</td>
+</tr>
+<tr>
+<td><code>cfg_bBrowser</code></td>
+<td><code>1A6C5D92-7E34-4F18-B20D-8C416A9F275B</code></td>
+<td>Active</td>
+<td>Boolean; preset browser dialog.</td>
+</tr>
+<tr>
+<td><code>cfg_bSchedules</code></td>
+<td><code>5C8E2F14-9A3D-4B76-8E01-2F7A6D4C93B8</code></td>
+<td>Active</td>
+<td>Boolean; preset schedule editor.</td>
+</tr>
+<tr>
+<td><code>cfg_bAnnotations</code></td>
+<td><code>7F3A9C21-4B8E-4D6A-A1F2-9C5E3D0B84A7</code></td>
+<td>Active</td>
+<td>Boolean; preset annotations.</td>
+</tr>
+<tr>
+<td><code>cfg_bHotkeys</code></td>
+<td><code>34F43810-E0FD-4265-8788-6A7D09ACB0DE</code></td>
+<td>Active</td>
+<td>Boolean; rebindable keyboard shortcuts.</td>
+</tr>
+<tr>
+<td><code>cfg_bPerPixelTransparency</code></td>
+<td><code>2E9B4C7A-6D1F-4A83-9C5E-1B7F3A8D0E62</code></td>
+<td>Active</td>
+<td>Boolean; per-pixel window transparency.</td>
+</tr>
+<tr>
+<td><code>cfg_bSpoutOutput</code></td>
+<td><code>EA1932A5-E92F-46A4-98A7-16E4FFF8A65B</code></td>
+<td>Active</td>
+<td>Boolean; Spout texture output.</td>
+</tr>
+<tr>
+<td><code>cfg_bHDROutput</code></td>
+<td><code>7B10342F-826F-4E24-80EF-61469430BA7C</code></td>
+<td>Active</td>
+<td>Boolean; HDR presentation output.</td>
+</tr>
+<tr>
+<td><code>cfg_nHDRPaperWhite</code></td>
+<td><code>2F9A7C4D-3B61-4E82-A5D0-7C1E9F04B3A6</code></td>
+<td>Active</td>
+<td>Integer; HDR paper white: <code>0</code> (default) follows the
+Windows SDR content brightness; 1–480 nits sets a fixed level (values
+below 80 use 80).</td>
+</tr>
+<tr>
+<td><code>cfg_bReleaseHiddenDevice</code></td>
+<td><code>A8EE3ABB-957B-4B3B-AEF4-C7CB96F29E6D</code></td>
+<td>Active</td>
+<td>Boolean; <strong>Optimize memory</strong>, release hidden-panel
+graphics resources.</td>
+</tr>
+<tr>
+<td><code>cfg_bPresetEditor</code></td>
+<td><code>3F681146-07C9-4F49-8F5F-0EB0C3D361F1</code></td>
+<td>Active</td>
+<td>Boolean; preset editor window instead of the on-screen code
+editor.</td>
+</tr>
+</tbody>
+</table>
+<h3
+id="settings-controlled-in-the-preset-editor-options-dialog">Settings
+Controlled in the Preset Editor Options Dialog</h3>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>GUID</th>
+<th>Status</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cfg_szPresetEditorFont</code></td>
+<td><code>F061CC9A-0F15-463C-84B6-A20F7B6D6302</code></td>
+<td>Active</td>
+<td>String; code font.</td>
+</tr>
+<tr>
+<td><code>cfg_nPresetEditorFontSize</code></td>
+<td><code>C289310D-0CE7-47CE-BF19-8A6A7673B016</code></td>
+<td>Active</td>
+<td>Integer; code font size (points, 6–32).</td>
+</tr>
+<tr>
+<td><code>cfg_bPresetEditorDirectWrite</code></td>
+<td><code>C1499D9F-4B3F-4022-B54C-B1DA7918460C</code></td>
+<td>Active</td>
+<td>Boolean; DirectWrite text rendering (font ligatures).</td>
+</tr>
+<tr>
+<td><code>cfg_nPresetEditorTabWidth</code></td>
+<td><code>41C26564-6B89-4EC2-941C-A1E5C421ABAD</code></td>
+<td>Active</td>
+<td>Integer; tab and indentation width (1–16).</td>
+</tr>
+<tr>
+<td><code>cfg_bPresetEditorUseTabs</code></td>
+<td><code>826843F2-B40A-4B21-8BCE-93CA3E33A956</code></td>
+<td>Active</td>
+<td>Boolean; indent with tabs instead of spaces.</td>
+</tr>
+<tr>
+<td><code>cfg_bPresetEditorLineNumbers</code></td>
+<td><code>35FB83F1-BBF6-4C4E-9B94-C75281A9A193</code></td>
+<td>Active</td>
+<td>Boolean; line numbers.</td>
+</tr>
+<tr>
+<td><code>cfg_szPresetEditorLightColors</code></td>
+<td><code>73F71FAD-582C-4156-997E-AE309D684DF2</code></td>
+<td>Active</td>
+<td>String; light theme syntax colors (<code>RRGGBB</code> per element,
+<code>-</code> for the theme's).</td>
+</tr>
+<tr>
+<td><code>cfg_szPresetEditorDarkColors</code></td>
+<td><code>BDFEE8F2-4A3A-4FD3-A696-9CE9A769C4AE</code></td>
+<td>Active</td>
+<td>String; dark theme syntax colors, like the light ones.</td>
+</tr>
+<tr>
+<td><code>cfg_szClangFormatPath</code></td>
+<td><code>EEBEDE3A-E03C-45AA-9D48-05640F430489</code></td>
+<td>Active</td>
+<td>String; <code>clang-format.exe</code> path; empty finds it
+automatically.</td>
+</tr>
+<tr>
+<td><code>cfg_szClangFormatStyle</code></td>
+<td><code>44A72825-722A-447F-8C28-A5557DCE22FE</code></td>
+<td>Active</td>
+<td>String; ClangFormat style; empty for the default.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="state-settings-saved-on-close-and-restored-on-launch">State
+Settings Saved on Close and Restored on Launch</h3>
+<p>Controlled through the context menu or keyboard shortcuts.</p>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>GUID</th>
+<th>Status</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cfg_bShowFPS</code></td>
+<td><code>BC6670CD-85AC-48D9-87B8-F47C63D4645B</code></td>
+<td>Active</td>
+<td>Boolean; show FPS counter.</td>
+</tr>
+<tr>
+<td><code>cfg_bShowRating</code></td>
+<td><code>FEFA4368-2EE3-4774-A944-DFBE993F0EB3</code></td>
+<td>Active</td>
+<td>Boolean; show preset rating.</td>
+</tr>
+<tr>
+<td><code>cfg_bShowPresetInfo</code></td>
+<td><code>099648B4-C44A-490A-A2D7-630D7F7ABFAE</code></td>
+<td>Active</td>
+<td>Boolean; show preset info.</td>
+</tr>
+<tr>
+<td><code>cfg_bShowDebugInfo</code></td>
+<td><code>F3B1B50F-C81A-42F3-BF10-C1B112E98378</code></td>
+<td>Active</td>
+<td>Boolean; show debug info overlay.</td>
+</tr>
+<tr>
+<td><code>cfg_bShowSongTitle</code></td>
+<td><code>7E23CA07-6023-47D7-AE00-BEC76DC343CB</code></td>
+<td>Active</td>
+<td>Boolean; show song title.</td>
+</tr>
+<tr>
+<td><code>cfg_bShowSongTime</code></td>
+<td><code>26F61E81-6FD6-4EDB-8139-4A96EF5151F0</code></td>
+<td>Active</td>
+<td>Boolean; show song time.</td>
+</tr>
+<tr>
+<td><code>cfg_bShowSongLen</code></td>
+<td><code>8B9B394A-DB91-4F29-BDAF-3EAF63ED9B5B</code></td>
+<td>Active</td>
+<td>Boolean; show song length.</td>
+</tr>
+<tr>
+<td><code>cfg_bShowShaderHelp</code></td>
+<td><code>0A259A73-17E2-4ECD-862A-19E965ECCFD7</code></td>
+<td>Active</td>
+<td>Boolean; show shader help overlay.</td>
+</tr>
+<tr>
+<td><code>cfg_bPresetLockedByCode</code></td>
+<td><code>032BE30F-5320-429C-B07E-F89FE29A92C9</code></td>
+<td>Active</td>
+<td>Boolean; preset lock state.</td>
+</tr>
+<tr>
+<td><code>cfg_bEnableDownmix</code></td>
+<td><code>46E50B73-B359-404B-ABF4-087F049F02F2</code></td>
+<td>Removed</td>
+<td>Boolean; downmix channels.</td>
+</tr>
+<tr>
+<td><code>cfg_bShowAlbum</code></td>
+<td><code>02CAA50C-6910-42C6-9AFF-A5A552B5D26B</code></td>
+<td>Active</td>
+<td>Boolean; show album artwork.</td>
+</tr>
+<tr>
+<td><code>cfg_bSequentialPresetOrder</code></td>
+<td><code>1F672DA1-0B45-469B-875D-C8B90C711A45</code></td>
+<td>Active</td>
+<td>Boolean; sequential preset order.</td>
+</tr>
+<tr>
+<td><code>cfg_bFillScreen</code></td>
+<td><code>D62943B9-BB9F-41C6-B27D-97BB2B403AD3</code></td>
+<td>Active</td>
+<td>Boolean; watermark fills screen.</td>
+</tr>
+<tr>
+<td><code>cfg_bBelowWindows</code></td>
+<td><code>C33E2072-A472-4A4D-A8B4-3202052E5BC7</code></td>
+<td>Active</td>
+<td>Boolean; watermark below windows.</td>
+</tr>
+<tr>
+<td><code>cfg_nTransparencyScale</code></td>
+<td><code>3A7C1E94-5B2D-4F68-9A1C-7E4D2B8F6013</code></td>
+<td>Removed</td>
+<td>Integer; transparency key strength. Now saved per instance in the
+element configuration.</td>
+</tr>
+<tr>
+<td><code>cfg_nTransparencyBias</code></td>
+<td><code>8F2B6D17-C430-4A91-B56E-2D9A1F7C8435</code></td>
+<td>Removed</td>
+<td>Integer; transparency opacity floor. Now saved per instance in the
+element configuration.</td>
+</tr>
+<tr>
+<td><code>cfg_nTransparencyOpacity</code></td>
+<td><code>1C9E4A72-6F81-4D3B-8C24-5B7E3A9D0F56</code></td>
+<td>Removed</td>
+<td>Integer; transparency amount. Now saved per instance in the element
+configuration.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="derived-or-hidden-settings">Derived or Hidden Settings</h3>
+<p>Persisted values computed from other settings or otherwise not
+exposed directly in the UI.</p>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>GUID</th>
+<th>Status</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cfg_bTexSizeWasAutoPow2</code></td>
+<td><code>B85E5868-DE29-40A1-8414-622EB682BCFF</code></td>
+<td>Active</td>
+<td>Boolean; texture size was auto (pow-2).</td>
+</tr>
+<tr>
+<td><code>cfg_bTexSizeWasAutoExact</code></td>
+<td><code>4F23B406-0291-4E0E-B98A-F0D3123053ED</code></td>
+<td>Active</td>
+<td>Boolean; texture size was auto (exact).</td>
+</tr>
+<tr>
+<td><code>cfg_nTexSizeY</code></td>
+<td><code>2935AC10-37CA-4806-9D52-AF7A3D5B68E6</code></td>
+<td>Active</td>
+<td>Integer; derived texture height.</td>
+</tr>
+<tr>
+<td><code>cfg_nGridY</code></td>
+<td><code>AF0CAF32-1E7D-49B1-B1D3-51B0BC5FF7CB</code></td>
+<td>Active</td>
+<td>Integer; derived mesh height (GridY).</td>
+</tr>
+<tr>
+<td><code>cfg_nBackBufferFormat</code></td>
+<td><code>80DEF434-A974-455E-9BFD-36B948328BF8</code></td>
+<td>Removed</td>
+<td>Integer; back buffer format.</td>
+</tr>
+<tr>
+<td><code>cfg_nDepthBufferFormat</code></td>
+<td><code>A82C7618-9248-4891-A852-2A27E2AD63C1</code></td>
+<td>Removed</td>
+<td>Integer; depth buffer format.</td>
+</tr>
+<tr>
+<td><code>cfg_nBackBufferCount</code></td>
+<td><code>B8F48320-A275-4872-93E3-880237FC5E3B</code></td>
+<td>Removed</td>
+<td>Integer; back buffer count.</td>
+</tr>
+<tr>
+<td><code>cfg_nMinFeatureLevel</code></td>
+<td><code>1320978F-4CAD-4700-86A9-F60AF0BA8258</code></td>
+<td>Removed</td>
+<td>Integer; minimum Direct3D feature level.</td>
 </tr>
 </tbody>
 </table>
@@ -3105,9 +4995,24 @@ builds only)</td>
 <td>Texture files referenced by presets</td>
 </tr>
 <tr>
+<td><code>milkdrop2\sprites\</code></td>
+<td>Sprite images (preset editor <strong>Add Sprite...</strong> copies
+images here; also searched for <code>.milk3</code> channel images)</td>
+</tr>
+<tr>
 <td><code>milkdrop2\cache\</code></td>
 <td>Compiled shader bytecode cache
 (<code>{prefix}-{checksum}.shader</code>)</td>
+</tr>
+<tr>
+<td><code>milkdrop2\data\</code></td>
+<td>Custom shader files (<code>include.fx</code>,
+<code>warp_vs.fx</code>, <code>warp_ps.fx</code>,
+<code>comp_vs.fx</code>, <code>comp_ps.fx</code>,
+<code>blur_vs.fx</code>, <code>blur1_ps.fx</code>,
+<code>blur2_ps.fx</code>), used only with <strong>Override built-in
+shaders with "&lt;profile&gt;\milkdrop2\data"</strong>; missing files
+are written from the built-in copies</td>
 </tr>
 <tr>
 <td><code>milkdrop2\debug\</code></td>

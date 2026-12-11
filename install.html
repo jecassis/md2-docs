@@ -29,6 +29,7 @@
 <body>
 <nav class="doc-nav" aria-label="Documentation navigation">
   <a href="index.html">Home</a>
+  <a href="highlights.html">Highlights</a>
   <a href="install.html">Install</a>
   <a href="manual.html">Manual</a>
   <a href="presets.html">Presets</a>
@@ -56,6 +57,11 @@ id="toc-directory-structure">Directory Structure</a></li>
 id="toc-configuration">Configuration</a></li>
 <li><a href="#adding-presets" id="toc-adding-presets">Adding
 Presets</a></li>
+<li><a href="#optional-features" id="toc-optional-features">Optional
+Features</a></li>
+<li><a href="#standalone-visualizer-preview"
+id="toc-standalone-visualizer-preview">Standalone Visualizer
+(Preview)</a></li>
 <li><a href="#updating" id="toc-updating">Updating</a></li>
 <li><a href="#uninstalling" id="toc-uninstalling">Uninstalling</a></li>
 <li><a href="#support" id="toc-support">Support</a></li>
@@ -72,7 +78,7 @@ recommended)</li>
 <li><strong>Host</strong>: <a
 href="https://www.foobar2000.org/download">foobar2000</a> v2.0 or
 later</li>
-<li><strong>Disk</strong>: ~1.5 MB for the component; add presets and
+<li><strong>Disk</strong>: ~3 MB for the component; add presets and
 textures/sprites as needed (see <a href="resources.html">Resources
 Guide</a>)</li>
 </ul>
@@ -99,22 +105,32 @@ entries are created outside of foobar2000's configuration.</p>
 <h3 id="default-ui">Default UI</h3>
 <ol type="1">
 <li>Right-click on a panel area in the foobar2000 window.</li>
-<li>Select <strong>Visualizations &gt; MilkDrop 2</strong>.</li>
+<li>Select <strong>Visualizations &gt; MilkDrop</strong>.</li>
 </ol>
 <h3 id="columns-ui">Columns UI</h3>
 <ol type="1">
 <li>Right-click on a panel area.</li>
-<li>Select <strong>MilkDrop 2</strong> from the available panels.</li>
+<li>Select <strong>Visualisations &gt; MilkDrop</strong> from the
+available panels.</li>
 </ol>
-<p>On first run, the component initializes its base profile
-directory:</p>
-<ul>
-<li><code>milkdrop2\</code> — Base directory</li>
-<li><code>milkdrop2\data\</code> — Bundled shader include files</li>
-</ul>
+<p>On first run, the component creates its base profile directory,
+<code>milkdrop2\</code>.</p>
 <p>Create <code>milkdrop2\presets\</code> and
 <code>milkdrop2\textures\</code> yourself (or extract a preset pack that
 includes them).</p>
+<p>The shader source files (<code>include.fx</code> and the default
+warp, composite and blur shaders) are built into the component. To use
+your own copies, enable <strong>Override built-in shaders with
+"&lt;profile&gt;\milkdrop2\data"</strong> in <strong>File &gt;
+Preferences &gt; Advanced &gt; Visualizations &gt; MilkDrop</strong> and
+restart the visualization. Each file found in
+<code>milkdrop2\data\</code> then replaces the built-in copy; each
+missing file is written there from the built-in copy, so you can start
+editing. When foobar2000 starts after the component is installed or
+updated, the shader files in <code>milkdrop2\data\</code> are
+overwritten with the new versions if the setting is on, and deleted if
+it is off. Create an empty <code>milkdrop2\.noupdate</code> file to keep
+your edited files untouched across updates.</p>
 <p>Play some music and the visualizer responds automatically.</p>
 <p><strong>Essential shortcuts:</strong></p>
 <table>
@@ -156,6 +172,7 @@ includes them).</p>
 foobar2000 profile directory:</p>
 <pre><code>&lt;foobar2000 profile&gt;\
   milkdrop2\
+    data\                 — Custom shader files (only with &quot;Override built-in shaders&quot;; see &quot;First Run&quot;)
     presets\              — Preset collections
       *.milk              — MilkDrop 1 or MilkDrop 2 preset files
       *.milk2             — MilkDrop 3 double preset files
@@ -163,6 +180,7 @@ foobar2000 profile directory:</p>
       milk2_sch.csv       — Optional preset scheduling (CSV with header)
       milk2_sch.txt       — Alternate optional preset scheduling file name (still CSV with header)
     textures\             — Texture files referenced by presets
+    sprites\              — Optional fallback image library
     cache\                — Compiled shader bytecode cache (created on demand)
     debug\                — Shader source dumps (HLSL, created on demand)
     screenshots\          — Screenshot output directory (created on demand)
@@ -173,7 +191,7 @@ foobar2000 profile directory:</p>
 <h2 id="configuration">Configuration</h2>
 <p><code>foo_vis_milk2</code> stores all configuration in foobar2000's
 preferences system. Open <strong>File &gt; Preferences &gt;
-Visualization &gt; MilkDrop 2</strong> to access settings.</p>
+Visualizations &gt; MilkDrop</strong> to access settings.</p>
 <p>The only files that use INI format are:</p>
 <table>
 <thead>
@@ -194,18 +212,102 @@ Visualization &gt; MilkDrop 2</strong> to access settings.</p>
 </tbody>
 </table>
 <h2 id="adding-presets">Adding Presets</h2>
-<p><code>foo_vis_milk2</code> uses <code>.milk</code> preset files
-compatible with MilkDrop 2.</p>
+<p><code>foo_vis_milk2</code> accepts MilkDrop <code>.milk</code>
+presets, MilkDrop 3 <code>.milk2</code> double presets, and Shadertoy
+<code>.milk3</code> presets in builds with Shadertoy support.</p>
 <p>To add presets:</p>
 <ol type="1">
 <li>Create a subfolder in <code>milkdrop2\presets\</code> (e.g.,
 <code>milkdrop2\presets\MyPresets\</code>)</li>
-<li>Copy <code>.milk</code> files into that folder</li>
-<li>The new presets appear when you press <strong>L</strong> to open the
-preset browser</li>
+<li>Copy preset files into that folder, and any accompanying images into
+<code>milkdrop2\textures\</code>.</li>
+<li>Press <strong>L</strong> to open the preset browser and enter the
+subfolder. To include subfolders in automatic selection, enable
+<strong>Enable recursive presets</strong> in preferences.</li>
 </ol>
+<p>The preset directory can be overridden in <strong>File &gt;
+Preferences &gt; Advanced &gt; Visualizations &gt; MilkDrop</strong>.
+Each panel remembers its browsed directory independently. Enable
+<strong>Start with preset lock ON</strong> to also resume its last
+preset on startup.</p>
+<p>You can also drop one <code>.milk</code>, <code>.milk2</code>, or
+<code>.milk3</code> file onto the visualization to load it directly.
+Shadertoy-enabled builds additionally import <code>.glsl</code>,
+<code>.frag</code>, and <code>.fs</code> files this way.</p>
 <p>See the <a href="resources.html">Resources Guide</a> for recommended
 preset collections.</p>
+<h2 id="optional-features">Optional Features</h2>
+<p>These features are off by default and can be enabled in <strong>File
+&gt; Preferences &gt; Advanced &gt; Visualizations &gt;
+MilkDrop</strong>:</p>
+<ul>
+<li><strong>Enable HDR output</strong>: use an HDR-capable display with
+HDR enabled in Windows. Output follows Windows' <strong>SDR content
+brightness</strong> setting and compresses bright highlights toward the
+display peak. Set <strong>HDR paper white</strong> to a fixed 80–480
+nits to override it (<code>200</code> matches versions before
+0.10.2).</li>
+<li><strong>Optimize memory</strong>: release graphics resources after a
+panel remains hidden for 7.5 seconds; resources are recreated when
+needed.</li>
+<li><strong>Enable remote control</strong>: create a local named-pipe
+endpoint for each visualization instance. Reopen the visualization after
+changing this setting. Only clients running as the same Windows user or
+SYSTEM can connect; network connections are rejected.</li>
+<li><strong>Enable Spout output</strong>: share the visualization with
+Spout-compatible applications on the same machine.</li>
+</ul>
+<p>See the <a href="manual.html">Manual</a> for controls, settings, and
+format details.</p>
+<h2 id="standalone-visualizer-preview">Standalone Visualizer
+(Preview)</h2>
+<p><code>MilkDrop2.exe</code> runs the same engine without foobar2000.
+It visualizes whatever plays on the default Windows playback device
+(WASAPI loopback) and follows changes of the default device. It is not
+yet part of the release packages; build it from
+<code>standalone\standalone.vcxproj</code>, which is not part of the
+solution yet.</p>
+<p><strong>Requirements</strong>: Windows 10 or later, a DirectX 11.1
+GPU, and the <a
+href="https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist">Microsoft
+Visual C++ Redistributable</a> for the executable's architecture (the
+executable uses the shared C runtime).</p>
+<p><strong>Layout</strong> (everything lives next to the
+executable):</p>
+<pre><code>MilkDrop2.exe
+milkdrop2\
+  data\               — Optional custom shader files; create this folder to use them
+  presets\            — Default preset directory
+  textures\           — Texture files referenced by presets
+  milk2_msg.ini       — Custom messages
+  milk2_img.ini       — Sprites</code></pre>
+<p><strong>Usage</strong>:</p>
+<ul>
+<li><code>MilkDrop2.exe [&lt;preset directory&gt;]</code> opens a
+1280×720 window; the optional argument replaces
+<code>milkdrop2\presets\</code>.</li>
+<li>Renamed to <code>MilkDrop2.scr</code>, it works as a screen saver:
+<code>/s</code> covers all monitors until there is input,
+<code>/p &lt;HWND&gt;</code> draws the Screen Saver Settings preview,
+and <code>/c</code> shows where presets are read from (there are no
+options).</li>
+</ul>
+<p><strong>Keys</strong>: <strong>SPACE</strong> or <strong>→</strong>
+next preset (blend); <strong>BACKSPACE</strong> or <strong>←</strong>
+previous preset (blend); <strong>H</strong> hard cut; <strong>L</strong>
+load menu (arrows, <strong>PAGE UP/DOWN</strong>,
+<strong>HOME/END</strong>, letters to jump, <strong>.</strong> for the
+current preset, <strong>ENTER</strong> to cut or <strong>SPACE</strong>
+to blend); <strong>SCROLL LOCK</strong> preset lock; <strong>F4</strong>
+preset name; <strong>F5</strong> frame rate; <strong>CTRL+R</strong>
+reset <code>time</code>; <strong>F11</strong>,
+<strong>ALT+ENTER</strong> or double-click fullscreen;
+<strong>ESC</strong> leaves fullscreen or quits.</p>
+<p>Settings are fixed (60 fps cap, hard cuts off, MilkDrop defaults) and
+are not saved between runs. The shader source files are built in; if
+<code>milkdrop2\data\</code> exists, each file in it replaces the
+built-in copy and each missing one is written there from the built-in
+copy.</p>
 <h2 id="updating">Updating</h2>
 <ol type="1">
 <li>Download the new <code>foo_vis_milk2.fb2k-component</code>
@@ -219,7 +321,7 @@ updates.</p>
 <h2 id="uninstalling">Uninstalling</h2>
 <ol type="1">
 <li>Go to <strong>File &gt; Preferences &gt; Components</strong>.</li>
-<li>Select <strong>MilkDrop 2</strong> and click
+<li>Select <strong>MilkDrop 2 Visualisation</strong> and click
 <strong>Remove</strong>.</li>
 <li>Restart foobar2000.</li>
 </ol>
