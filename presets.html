@@ -272,9 +272,8 @@ VS[1].</li>
 <strong>Mesh size</strong> offers 8 × 6 to 192 × 144).</li>
 <li><strong>Composite mesh</strong>: Fixed 32 × 24 grid.</li>
 <li><strong>Resize</strong>: on the first frame after a resize, VS[0] is
-cleared (after the motion vectors, as in MilkDrop 2.25c). The preset's
-variables are kept; <code>per_frame_init</code> runs only when a preset
-loads.</li>
+cleared (after the motion vectors). The preset's variables are kept;
+<code>per_frame_init</code> runs only when a preset loads.</li>
 </ul>
 <hr />
 <h2 id="shader-wrapping">Shader Wrapping</h2>
@@ -506,19 +505,30 @@ not projectM EEL. Legacy constructs such as <code>assign</code>,
 <code>below</code> are accepted in this configuration; conversion to
 EEL2-style operators is not generally required. <code>rand()</code>
 keeps fractional results for compatibility with MilkDrop 2.25c.</p>
-<p>NS-EEL2 builds also provide <code>int(x)</code>
-(<code>floor(x)</code>, which WDL's EEL2 lacks) and BeatDrop's
-<code>sound(first, end)</code>: the sum of the left/right-averaged
-magnitudes of the 512-bin analysis spectrum over bins
-<code>[first, end)</code>. The bounds are truncated, put in order and
-clamped to 0–512; a non-finite bound returns 0.</p>
+<p>NS-EEL2 builds also provide two functions that WDL's EEL2 lacks:</p>
+<ul>
+<li><code>int(x)</code> rounds down, like <code>floor(x)</code>.</li>
+<li><code>sound(first, end)</code>, from BeatDrop, measures how loud a
+range of frequencies is in the current frame. The audio is split into
+512 frequency bins of about 43 Hz each (0–22 050 Hz at the 44.1 kHz
+analysis rate), the same spectrum <code>bass</code>, <code>mid</code>
+and <code>treb</code> come from. <code>sound()</code> adds up the bins
+from <code>first</code> up to, but not including, <code>end</code>,
+using the average of the left and right channels. For example,
+<code>sound(0, 6)</code> covers about 0–258 Hz (the bass) and
+<code>sound(0, 512)</code> the whole spectrum. It returns a plain sum,
+so wider ranges give larger values; unlike <code>bass</code>, it isn't
+averaged or scaled relative to the recent level. Fractions are dropped
+from the bin numbers, they may be given in either order, and values
+outside 0–512 are limited to that range. If either one is infinite or
+not a number, the result is 0.</li>
+</ul>
 <p>When diagnosing equation differences, check which evaluator the build
-actually uses. projectM EEL remains a build-time alternative and can
-differ in syntax and evaluation behavior. Expression compilation errors
-reject the affected code rather than running a partially compiled
-expression. The <a href="manual.html#preset-editor-window">preset
-editor</a> also points at the first statement that EEL1 compatibility
-mode skips.</p>
+actually uses. Earlier versions used projectM EEL which can differ in
+syntax and evaluation behavior. Expression compilation errors reject the
+affected code rather than running a partially compiled expression. The
+<a href="manual.html#preset-editor-window">preset editor</a> also points
+at the first statement that EEL1 compatibility mode skips.</p>
 <hr />
 <h2 id="custom-shape-rendering">Custom Shape Rendering</h2>
 <h3 id="shapes">Shapes</h3>

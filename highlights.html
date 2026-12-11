@@ -173,15 +173,17 @@ preset's line numbers and name the preset being loaded.</li>
 <ul>
 <li>Uses <strong><a
 href="https://www.cockos.com/EEL2/">NS-EEL2</a></strong> as the
-expression evaluator in shipping builds, with <strong>EEL1
-compatibility</strong> for legacy preset equations.</li>
+expression evaluator, with <strong>EEL1 compatibility</strong> for
+legacy preset equations.</li>
 <li>Preserves fractional <strong><code>rand()</code></strong> results
-for MilkDrop compatibility; <strong>projectM EEL</strong> remains a
-build-time alternative.</li>
-<li>BeatDrop's <strong><code>sound(first, end)</code></strong> function
-sums the analysis spectrum over a range of bins.</li>
-<li>Custom sprite code runs <strong>once per frame</strong>, as in
-MilkDrop 2.25c, and sprites that set <code>done</code> are removed.</li>
+for MilkDrop compatibility.</li>
+<li>Adds BeatDrop's <strong><code>sound(first, end)</code></strong>
+function that sums the analysis spectrum over a range of bins.</li>
+<li><strong><a
+href="https://github.com/projectM-visualizer/projectm-eval">projectM
+EEL</a></strong> remains a build-time alternative. Reverted back to
+NS-EEL2 because it benchmarks faster in all scenarios, works in all
+needed architectures/platforms and is just as stable in practice.</li>
 </ul>
 <h2 id="audio">Audio</h2>
 <ul>
@@ -216,10 +218,8 @@ from <strong><code>q1</code>–<code>q32</code></strong> to
 <li><strong>Mouse</strong> input in shaders — position
 (<code>mouse</code>, <code>mouse_x</code>, <code>mouse_y</code>), hold,
 and click.</li>
-<li><strong>Game controller</strong> input via DirectXTK
-<code>GamePad</code> on Windows.Gaming.Input — sticks, triggers and
-buttons as <code>pad_*</code> EEL variables and shader macros (x86, x64,
-ARM64, ARM64EC), with sample fly-camera presets.</li>
+<li><strong>Game controller</strong> input — sticks, triggers and
+buttons as <code>pad_*</code> EEL variables and shader macros.</li>
 <li><strong>System date/time</strong> uniforms — <code>year</code>,
 <code>month</code>, <code>day</code>, <code>weekday</code>,
 <code>hour</code>, <code>minute</code>, <code>second</code>, and total
@@ -253,12 +253,12 @@ dialog, preset editor, preset browser and picker, schedule editor,
 annotations and hotkey dialogs name their lists and controls for NVDA,
 Narrator and other MSAA/UI Automation clients, and the preset browser's
 lock and order status are keyboard-accessible buttons.</li>
-<li><strong>Linux support via Wine/Proton</strong> (e.g., SteamOS): an
+<li><strong>Linux support via Wine/Proton</strong> (e.g. SteamOS): an
 exception firewall around the window procedure and render loop degrades
 gracefully to a skipped frame instead of crashing, broader device-lost
 recovery, and a Direct2D back-buffer interoperable fallback for
 translation layers such as DXVK and vkd3d.</li>
-<li>Requires only Windows 10+ with a DirectX 11.1 GPU; no external
+<li>Requires Windows 10+ with a DirectX 11.1 GPU; no external
 runtimes.</li>
 </ul>
 <h2 id="output-sharing-and-window-modes">Output Sharing and Window
@@ -460,8 +460,7 @@ SYSTEM</strong>, and network clients are rejected.</li>
 contexts, reassembly of messages split across reads, and limits on
 message size (65,536 characters) and queued messages (64). The command
 parser rejects network/device preset paths, out-of-range virtual keys
-and oversized <code>SEND=</code> text, and has a libFuzzer +
-AddressSanitizer harness (<code>tools\fuzz</code>).</li>
+and oversized <code>SEND=</code> text.</li>
 <li>Incoming commands include preset next/previous, loading a preset by
 path (<code>PRESET=&lt;path&gt;</code>), screenshot capture, fullscreen
 toggle, cover refresh, clear texts/sprites, custom message injection,
@@ -473,9 +472,7 @@ request answered with <code>PRESET=&lt;path&gt;</code>,
 Remote and upgraded to .NET 10) to drive the component over the pipe.
 The stock Milkwave Remote does <strong>not</strong> discover the
 component: it expects pipes named <code>Milkwave_&lt;PID&gt;</code> and
-cannot parse the added <code>_&lt;instance ID&gt;</code> suffix.
-Visualizer differences are described by a protocol profile, so the
-foo_vis_milk2 and Milkwave variants share one code path.</li>
+cannot parse the added <code>_&lt;instance ID&gt;</code> suffix.</li>
 </ul>
 <h2 id="engineering-and-developer-experience">Engineering and Developer
 Experience</h2>
@@ -485,7 +482,7 @@ and the default warp, composite and blur shaders are compiled into the
 component (and the standalone) instead of being shipped and copied into
 the profile at every update; an advanced setting uses edited copies from
 <code>milkdrop2\data\</code> instead.</li>
-<li><code>vis_milk2</code> modernized to <strong>C++20</strong>; builds
+<li><code>vis_milk2</code> modernized to <strong>C++23</strong>; builds
 clean under <strong><code>/W4 /WX</code></strong> with no
 exclusions.</li>
 <li>Buildable with the <strong>AddressSanitizer</strong> (on Win32, x64,

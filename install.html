@@ -59,9 +59,6 @@ id="toc-configuration">Configuration</a></li>
 Presets</a></li>
 <li><a href="#optional-features" id="toc-optional-features">Optional
 Features</a></li>
-<li><a href="#standalone-visualizer-preview"
-id="toc-standalone-visualizer-preview">Standalone Visualizer
-(Preview)</a></li>
 <li><a href="#updating" id="toc-updating">Updating</a></li>
 <li><a href="#uninstalling" id="toc-uninstalling">Uninstalling</a></li>
 <li><a href="#support" id="toc-support">Support</a></li>
@@ -259,28 +256,26 @@ Spout-compatible applications on the same machine.</li>
 </ul>
 <p>See the <a href="manual.html">Manual</a> for controls, settings, and
 format details.</p>
-<h2 id="standalone-visualizer-preview">Standalone Visualizer
-(Preview)</h2>
-<p><code>MilkDrop2.exe</code> runs the same engine without foobar2000.
-It visualizes whatever plays on the default Windows playback device
-(WASAPI loopback) and follows changes of the default device. It is not
-yet part of the release packages; build it from
-<code>standalone\standalone.vcxproj</code>, which is not part of the
-solution yet.</p>
-<p><strong>Requirements</strong>: Windows 10 or later, a DirectX 11.1
-GPU, and the <a
-href="https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist">Microsoft
-Visual C++ Redistributable</a> for the executable's architecture (the
-executable uses the shared C runtime).</p>
-<p><strong>Layout</strong> (everything lives next to the
-executable):</p>
-<pre><code>MilkDrop2.exe
+<!--
+## Standalone Visualizer (Preview)
+
+`MilkDrop2.exe` runs the same engine without foobar2000. It visualizes whatever plays on the default Windows playback device (WASAPI loopback) and follows changes of the default device. It is not yet part of the release packages; build it from `standalone\standalone.vcxproj`, which is not part of the solution yet.
+
+**Requirements**: Windows 10 or later, a DirectX 11.1 GPU, and the [Microsoft Visual C++ Redistributable](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist) for the executable's architecture (the executable uses the shared C runtime).
+
+**Layout** (everything lives next to the executable):
+
+```
+MilkDrop2.exe
 milkdrop2\
   data\               — Optional custom shader files; create this folder to use them
   presets\            — Default preset directory
   textures\           — Texture files referenced by presets
   milk2_msg.ini       — Custom messages
-  milk2_img.ini       — Sprites</code></pre>
+  milk2_img.ini       — Sprites
+```
+-->
+
 <p><strong>Usage</strong>:</p>
 <ul>
 <li><code>MilkDrop2.exe [&lt;preset directory&gt;]</code> opens a
