@@ -35,6 +35,8 @@
   <a href="presets.html">Presets</a>
   <a href="textures.html">Textures</a>
   <a href="resources.html">Resources</a>
+  <a href="frame_service.html">Frame Service</a>
+  <a href="protocol.html">Protocol</a>
 </nav>
 <nav id="TOC" role="doc-toc">
 <ul>
@@ -201,12 +203,22 @@ on disk.</p>
 <td><code>noise_lq_st</code></td>
 <td>256×256</td>
 <td>Shadertoy-style noise: uniform full-range RGBA, no smoothing, the
-same every run (the Shadertoy <code>Noise</code> channel; declare
-<code>sampler2D sampler_noise_lq_st;</code> to use it in a MilkDrop
-shader)</td>
+same every run (also the Shadertoy <code>Noise</code> channel)</td>
+</tr>
+<tr>
+<td><code>noise_mq_st</code></td>
+<td>256×256</td>
+<td>As <code>noise_lq_st</code>, with another seed (MDropDX12 name)</td>
+</tr>
+<tr>
+<td><code>noise_hq_st</code></td>
+<td>256×256</td>
+<td>As <code>noise_lq_st</code>, with another seed (MDropDX12 name)</td>
 </tr>
 </tbody>
 </table>
+<p>The <code>_st</code> samplers are declared by the shader prelude,
+like the others; a preset must not declare them again.</p>
 <p>All 2D noise textures have a full box-filtered mip chain, like the
 mipmaps Direct3D 9 generated for them, and never change after
 creation.</p>
@@ -230,6 +242,18 @@ creation.</p>
 <td>32×32×32</td>
 <td>High-quality 3D noise volume (cubic interpolation every 4
 texels)</td>
+</tr>
+<tr>
+<td><code>noisevol_lq_st</code></td>
+<td>32×32×32</td>
+<td>Shadertoy-style RGBA 3D noise, uniform and unsmoothed (MDropDX12
+name)</td>
+</tr>
+<tr>
+<td><code>noisevol_hq_st</code></td>
+<td>32×32×32</td>
+<td>As <code>noisevol_lq_st</code>, with another seed (MDropDX12
+name)</td>
 </tr>
 </tbody>
 </table>

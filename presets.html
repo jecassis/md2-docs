@@ -100,6 +100,8 @@
   <a href="presets.html">Presets</a>
   <a href="textures.html">Textures</a>
   <a href="resources.html">Resources</a>
+  <a href="frame_service.html">Frame Service</a>
+  <a href="protocol.html">Protocol</a>
 </nav>
 <nav id="TOC" role="doc-toc">
 <ul>
@@ -1092,14 +1094,22 @@ sampler_noise_lq_lite  32×32 random noise, unsmoothed
 sampler_noise_mq       256×256 noise (cubic interpolation every 4 texels)
 sampler_noise_hq       256×256 noise (cubic interpolation every 8 texels)
 sampler_noisevol_lq    32×32×32 3D noise, unsmoothed
-sampler_noisevol_hq    32×32×32 3D noise (cubic interpolation every 4 texels)</code></pre>
+sampler_noisevol_hq    32×32×32 3D noise (cubic interpolation every 4 texels)
+sampler_noise_lq_st    256×256 Shadertoy-style noise (MDropDX12 names)
+sampler_noise_mq_st    256×256 Shadertoy-style noise, another seed
+sampler_noise_hq_st    256×256 Shadertoy-style noise, another seed
+sampler_noisevol_lq_st 32×32×32 Shadertoy-style RGBA 3D noise
+sampler_noisevol_hq_st 32×32×32 Shadertoy-style RGBA 3D noise, another seed</code></pre>
 <p>The 2D noise textures carry a full box-filtered mip chain, as
 Direct3D 9 generated for them; the volumes have one level. Each noise
 sampler has a matching <code>texsize_*</code> <code>float4</code> with
-<code>(width, height, 1/width, 1/height)</code>.
-<code>sampler_noise_lq_st</code> (256×256 uniform full-range RGBA noise,
-the Shadertoy <code>Noise</code> channel) can also be declared; see the
-<a href="textures.html#built-in-textures">Textures Guide</a>.</p>
+<code>(width, height, 1/width, 1/height)</code>. The <code>_st</code>
+textures are uniform over the full range in every channel and
+unsmoothed, like Shadertoy's; <code>noise_lq_st</code> is also the
+Shadertoy <code>Noise</code> channel. All of these are declared by the
+shader prelude, so a preset must not declare them again (the compiler
+rejects a redefinition); see the <a
+href="textures.html#built-in-textures">Textures Guide</a>.</p>
 <h3 id="blur-samplers">Blur Samplers</h3>
 <pre><code>sampler_blur1    blur level 1
 sampler_blur2    blur level 2

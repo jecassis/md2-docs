@@ -100,6 +100,8 @@
   <a href="presets.html">Presets</a>
   <a href="textures.html">Textures</a>
   <a href="resources.html">Resources</a>
+  <a href="frame_service.html">Frame Service</a>
+  <a href="protocol.html">Protocol</a>
 </nav>
 <nav id="TOC" role="doc-toc">
 <ul>
@@ -877,11 +879,15 @@ floor and transparency amount to their defaults (100%, 0%, and
 </ul>
 <p><strong>Fill Screen</strong> and <strong>Bottom Window</strong> show
 check marks when enabled and apply immediately.</p>
-<p>While transparent mode is active, <strong>Open
+<p>In a pop-out window, transparent mode keeps <strong>Open
 Preferences...</strong>, <strong>Explore Presets</strong>,
-<strong>Explore Configuration</strong> and the dialog commands are
-disabled. Entering fullscreen turns transparency off; the window returns
-opaque when fullscreen ends.</p>
+<strong>Explore Configuration</strong> and <strong>Edit
+Preset...</strong> disabled; <strong>Browse Presets...</strong>,
+<strong>Edit Schedule...</strong>, <strong>Edit Annotations...</strong>
+and <strong>Edit Keybindings...</strong> open on top of the transparent
+window, which ignores input until the dialog closes. In a splitter
+panel, transparent mode disables nothing. Entering fullscreen turns
+transparency off; the window returns opaque when fullscreen ends.</p>
 <h3 id="rebindable-shortcut-editor">Rebindable Shortcut Editor</h3>
 <p>When <strong>Enable rebindable keyboard shortcuts</strong> is on in
 Advanced Preferences, the built-in key map can be overridden per action
@@ -1071,10 +1077,9 @@ Disabled when preset lock is on.</td>
 <tr>
 <td>Show Album Art</td>
 <td>Toggles album art visibility by launching/removing sprite
-<code>img100</code> (when <code>milk2_img.ini</code> is present). Uses
-embedded album metadata art when <strong>Artwork display format</strong>
-is empty, or the configured <strong>Artwork display format</strong>
-override when non-empty.</td>
+<code>img100</code>. The image comes from <strong>Artwork display
+format</strong> (see <a href="#artwork-display-format">Artwork Display
+Format</a>); empty shows the front cover.</td>
 </tr>
 <tr>
 <td>Launch Title</td>
@@ -1084,33 +1089,31 @@ override when non-empty.</td>
 <td>Browse Presets...</td>
 <td>Opens the <strong>Preset Browser</strong> dialog to filter, load or
 delete presets. Shown only when <strong>Enable preset browser</strong>
-is on. Disabled in fullscreen and transparent modes.</td>
+is on. Disabled in fullscreen mode.</td>
 </tr>
 <tr>
 <td>Edit Preset...</td>
 <td>Opens the preset editor window for the running preset's code and
 parameters. Shown only when <strong>Edit preset code and parameters in a
 window</strong> is on, and grayed while the window is open. The preset
-stays locked while the editor is open. Disabled in fullscreen and
-transparent modes.</td>
+stays locked while the editor is open. Disabled in fullscreen mode and
+pop-out transparent mode.</td>
 </tr>
 <tr>
 <td>Edit Schedule...</td>
 <td>Opens the preset schedule editor for <code>milk2_sch.csv</code>.
 Shown only when the preset schedule editor is enabled. Disabled in
-fullscreen and transparent modes.</td>
+fullscreen mode.</td>
 </tr>
 <tr>
 <td>Edit Annotations...</td>
 <td>Opens the preset annotation manager. Shown only when preset
-annotations are enabled. Disabled in fullscreen and transparent
-modes.</td>
+annotations are enabled. Disabled in fullscreen mode.</td>
 </tr>
 <tr>
 <td>Edit Keybindings...</td>
 <td>Opens the keyboard shortcut editor. Shown only when rebindable
-keyboard shortcuts are enabled. Disabled in fullscreen and transparent
-modes.</td>
+keyboard shortcuts are enabled. Disabled in fullscreen mode.</td>
 </tr>
 <tr>
 <td>Show Help</td>
@@ -1118,18 +1121,18 @@ modes.</td>
 </tr>
 <tr>
 <td>Open Preferences...</td>
-<td>Opens the MilkDrop preferences page. Disabled in fullscreen and
-transparent modes.</td>
+<td>Opens the MilkDrop preferences page. Disabled in fullscreen mode and
+pop-out transparent mode.</td>
 </tr>
 <tr>
 <td>Explore Presets</td>
-<td>Opens the preset directory in Explorer. Disabled in fullscreen and
-transparent modes.</td>
+<td>Opens the preset directory in Explorer. Disabled in fullscreen mode
+and pop-out transparent mode.</td>
 </tr>
 <tr>
 <td>Explore Configuration</td>
 <td>Opens the milkdrop2 directory in Explorer. Disabled in fullscreen
-and transparent modes.</td>
+mode and pop-out transparent mode.</td>
 </tr>
 <tr>
 <td>Transparency</td>
@@ -1144,7 +1147,8 @@ href="#transparency-context-menu">Transparency Context Menu</a>).</td>
 </table>
 <p>Selecting <strong>Show Album Art</strong> launches sprite ID
 <code>100</code> using the behavior script from <code>[img100]</code> in
-<code>milk2_img.ini</code>.</p>
+<code>milk2_img.ini</code> when present; without it, the artwork is
+shown centered.</p>
 <p>Menu command descriptions can be toggled in Advanced Preferences via
 <strong>Enable context menu descriptions</strong>.</p>
 <h2 id="preferences">Preferences</h2>
@@ -1405,8 +1409,8 @@ track.</td>
 <tr>
 <td>Artwork display format</td>
 <td><em>(empty)</em></td>
-<td>foobar2000 title format expression for artwork path resolution.
-Empty uses album metadata lookup.</td>
+<td>Album art types and/or foobar2000 title format expressions for the
+artwork. Empty shows the front cover.</td>
 </tr>
 <tr>
 <td>Show album</td>
@@ -1431,23 +1435,33 @@ overlays work with both MilkDrop and Shadertoy presets.</p>
 <p>The <strong>Artwork display format</strong> preference supports these
 patterns:</p>
 <ul>
-<li>Leave it empty to use foobar2000 album metadata lookup
-(embedded/standard album art).</li>
+<li>Leave it empty to show the front cover (same as
+<code>%front%</code>).</li>
+<li>Use an album art type token to show that type: <code>%front%</code>
+(or <code>%cover%</code>), <code>%back%</code>, <code>%disc%</code>,
+<code>%artist%</code> or <code>%icon%</code>. These use foobar2000's
+album art lookup, so its album art preferences (such as preferring
+embedded over external art) apply.</li>
 <li>Use a fixed absolute path to always show one image, for example:
 <code>C:\Music\art\default.jpg</code>.</li>
 <li>Use a per-track expression based on tags/path, for example:
 <code>$directory_path(%path%)\cover.jpg</code> or
 <code>$replace(%path%,%filename_ext%,jpg)</code>.</li>
+<li>Separate alternatives with <code>|</code> to try them in order until
+one yields artwork, for example <code>%artist%|%front%</code> (artist
+picture, else front cover) or
+<code>%back%|$directory_path(%path%)\back.jpg|%front%</code>.</li>
 </ul>
 <p>Keep in mind:</p>
 <ul>
-<li>The resolved value should be a fully qualified file path.</li>
-<li>If this field is non-empty, it overrides embedded album metadata
-lookup.</li>
+<li>A token only counts as an album art type when it is a whole
+alternative, so <code>%artist%</code> inside an expression such as
+<code>C:\Art\%artist%.jpg</code> is still the artist tag.</li>
+<li>Expressions should resolve to a fully qualified file path; an
+alternative that resolves to a missing file is skipped.</li>
 <li>If the expression is invalid, Preferences shows
 <code>&lt;ERROR&gt;</code>.</li>
-<li>If the expression is valid but resolves to a missing file, no
-artwork is shown.</li>
+<li>If no alternative yields artwork, no artwork is shown.</li>
 </ul>
 <h3 id="graphics-and-rendering">Graphics and Rendering</h3>
 <table>
@@ -1759,6 +1773,16 @@ Applied when the visualization instance is created.</td>
 Resolume, TouchDesigner, and other Spout-aware apps.</td>
 </tr>
 <tr>
+<td>Share frames with other components</td>
+<td>On</td>
+<td>Let other foobar2000 components, such as container backgrounds, read
+the live visualization through the <code>milkdrop2_frame_service</code>
+service. The first visualization panel feeds them (and keeps drawing
+while hidden while they need frames); with no panel open, an offscreen
+engine runs only while a component is attached. See <a
+href="frame_service.html">FRAME_SERVICE.md</a>.</td>
+</tr>
+<tr>
 <td>Enable HDR output</td>
 <td>Off</td>
 <td>Enable the opt-in scRGB FP16 HDR presentation path with HDR10
@@ -1804,13 +1828,14 @@ launch.</td>
 </tbody>
 </table>
 <p>Note: <strong>Enable remote control</strong>, <strong>Enable Spout
-output</strong>, <strong>Enable preset annotations</strong> and
-<strong>Enable rebindable keyboard shortcuts</strong> are applied when
-the visualization starts. If changed while the visualizer is already
-running, close and reopen the visualization window (or restart
-foobar2000). The <strong>Browse Presets...</strong>, <strong>Edit
-Preset...</strong> and <strong>Edit Schedule...</strong> commands follow
-their settings the next time the context menu opens.</p>
+output</strong>, <strong>Share frames with other components</strong>,
+<strong>Enable preset annotations</strong> and <strong>Enable rebindable
+keyboard shortcuts</strong> are applied when the visualization starts.
+If changed while the visualizer is already running, close and reopen the
+visualization window (or restart foobar2000). The <strong>Browse
+Presets...</strong>, <strong>Edit Preset...</strong> and <strong>Edit
+Schedule...</strong> commands follow their settings the next time the
+context menu opens.</p>
 <h4 id="named-pipe-remote-control">Named Pipe Remote Control</h4>
 <p>When enabled, each visualization instance creates a named pipe
 endpoint:</p>
@@ -1823,7 +1848,10 @@ the stock Milkwave Remote only discovers pipes named
 <code>Milkwave_&lt;PID&gt;</code> and cannot parse the
 <code>_&lt;instance ID&gt;</code> suffix, so it does not find
 foobar2000. Use the adapted Remote in the <code>remote\</code> project,
-or any client that enumerates <code>\\.\pipe\Milkwave_*</code>.</p>
+or any client that enumerates <code>\\.\pipe\Milkwave_*</code>. Messages
+are UTF-16LE text, one command per pipe message. <a
+href="protocol.html">PROTOCOL.md</a> describes the protocol in full for
+client authors.</p>
 <p>Supported incoming commands:</p>
 <table>
 <thead>
@@ -1842,9 +1870,14 @@ or any client that enumerates <code>\\.\pipe\Milkwave_*</code>.</p>
 <td>Load previous preset</td>
 </tr>
 <tr>
+<td><code>SIGNAL|RANDOM_PRESET</code></td>
+<td>Load a random preset other than the current one</td>
+</tr>
+<tr>
 <td><code>PRESET=&lt;path&gt;</code></td>
 <td>Load a preset; relative paths are resolved against the current
-preset directory. Network (<code>\\server\share</code>) and device
+preset directory, and a preset in another directory makes it the preset
+directory. Network (<code>\\server\share</code>) and device
 (<code>\\?\</code>, <code>\\.\</code>) paths are rejected</td>
 </tr>
 <tr>
@@ -1854,6 +1887,16 @@ preset directory. Network (<code>\\server\share</code>) and device
 <tr>
 <td><code>SIGNAL|FULLSCREEN</code></td>
 <td>Toggle fullscreen</td>
+</tr>
+<tr>
+<td><code>FULLSCREEN=&lt;0/1&gt;</code></td>
+<td>Leave or enter fullscreen</td>
+</tr>
+<tr>
+<td><code>EMBED=&lt;window&gt;</code>,
+<code>BOUNDS=&lt;x&gt;,&lt;y&gt;,&lt;width&gt;,&lt;height&gt;</code></td>
+<td>Show a floating visualization window inside another foobar2000
+window (<code>EMBED=0</code> returns it), and place it there</td>
 </tr>
 <tr>
 <td><code>SIGNAL|COVER_CHANGED</code> or
@@ -1889,12 +1932,37 @@ characters; line breaks are removed)</td>
 <tr>
 <td><code>STATE</code></td>
 <td>Reply with <code>PRESET=&lt;path&gt;</code>,
-<code>SETTINGS|LOCKED=&lt;0/1&gt;|RANDOM=&lt;0/1&gt;|FTIMEBETWEENPRESETS=&lt;seconds&gt;</code>,
-and <code>PROFILE=&lt;milkdrop2 path&gt;</code> (sent to every connected
-client)</td>
+<code>SETTINGS|LOCKED=&lt;0/1&gt;|RANDOM=&lt;0/1&gt;|FTIMEBETWEENPRESETS=&lt;seconds&gt;|FULLSCREEN=&lt;0/1&gt;</code>,
+<code>PROFILE=&lt;milkdrop2 path&gt;</code> and <code>END_BATCH</code>,
+to the client that asked</td>
+</tr>
+<tr>
+<td><code>HELLO</code></td>
+<td>Reply with the protocol revision, this visualization's window and
+instance, and its features (<code>CAPS|...</code>)</td>
+</tr>
+<tr>
+<td><code>HELP[=&lt;command, group or JSON&gt;]</code></td>
+<td>List the commands</td>
+</tr>
+<tr>
+<td><code>STRICT[=&lt;0/1&gt;]</code></td>
+<td>Reply <code>ERR|...</code> to unknown or failed commands on this
+connection</td>
+</tr>
+<tr>
+<td><code>NOTIFY[=&lt;0/1&gt;]</code></td>
+<td>Turn change notifications on or off for this connection
+(<code>HELLO</code> also turns them on)</td>
 </tr>
 </tbody>
 </table>
+<p>A connection that turns notifications on is sent
+<code>PRESET=&lt;path&gt;</code> when the preset changes and
+<code>SETTINGS|...</code> when the preset lock, order, interval or
+fullscreen state changes, so it does not need to poll
+<code>STATE</code>. Notifications are off by default, so older clients
+receive only replies to their own commands.</p>
 <p>Messages longer than 65,536 characters are discarded, as are messages
 that arrive while 64 earlier ones are still waiting to be handled. Any
 number of clients can be connected at once.</p>
@@ -2032,7 +2100,11 @@ external tools can read or edit them without touching the presets.
 Annotations belong to a preset's content (ignoring its
 <code>fRating</code> line, line endings and trailing whitespace) rather
 than its path, so they follow a renamed or moved preset and are shared
-by identical copies.</p>
+by identical copies. When an annotated preset is edited, its annotation
+follows the edit, as in MDropDX12; unedited copies keep theirs. If the
+edited preset becomes identical to another annotated preset, that
+preset's annotation applies, and the original one returns if the edit is
+undone.</p>
 <p>The feature is controlled by <strong>Enable preset
 annotations</strong> in Advanced Preferences (off by default). When it
 is off, none of the behavior below is active.</p>
@@ -4204,9 +4276,22 @@ instead.</p>
 </table>
 <h2 id="configuration-guids">Configuration GUIDs</h2>
 <p>The component identifies itself, its preferences, and every persisted
-setting to foobar2000 through fixed GUIDs. These are internal
-identifiers of interest primarily to developers and for troubleshooting
+setting to foobar2000 through GUIDs. These are internal identifiers,
+listed as a courtesy for developers and for troubleshooting
 configuration state.</p>
+<div class="warning">
+<div class="title">
+<p>Warning</p>
+</div>
+<p><strong>Not an interface:</strong> The GUIDs, the settings they
+identify, their types and values, and the layout of the saved element
+configuration may change or disappear in any release, without notice. Do
+not write them into <code>config.sqlite</code> or depend on them from
+scripts, installers or other components; use the preferences or <a
+href="#named-pipe-remote-control">Named Pipe Remote Control</a> instead.
+If I find out you are, I will rotate them every version, just for fun
+and laughs.</p>
+</div>
 <p>Entries marked <em>Reserved</em> are allocated but currently
 inactive; the GUIDs remain reserved so the identifiers are not reused.
 Entries marked <em>Removed</em> are no longer defined or stored; they
@@ -4651,6 +4736,12 @@ in Advanced Preferences</h3>
 <td><code>EA1932A5-E92F-46A4-98A7-16E4FFF8A65B</code></td>
 <td>Active</td>
 <td>Boolean; Spout texture output.</td>
+</tr>
+<tr>
+<td><code>cfg_bFrameService</code></td>
+<td><code>B7E58573-1DD2-4CF8-86F1-2CBA7BCCC5FA</code></td>
+<td>Active</td>
+<td>Boolean; frame service for other components.</td>
 </tr>
 <tr>
 <td><code>cfg_bHDROutput</code></td>

@@ -23,6 +23,71 @@
       vertical-align: middle;
     }
     .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
   </style>
   <link rel="stylesheet" href="pandoc-docs.css" />
 </head>
@@ -35,6 +100,8 @@
   <a href="presets.html">Presets</a>
   <a href="textures.html">Textures</a>
   <a href="resources.html">Resources</a>
+  <a href="frame_service.html">Frame Service</a>
+  <a href="protocol.html">Protocol</a>
 </nav>
 <nav id="TOC" role="doc-toc">
 <ul>
@@ -45,6 +112,12 @@ Installation Guide</a>
 <li><a href="#system-requirements" id="toc-system-requirements">System
 Requirements</a></li>
 <li><a href="#download" id="toc-download">Download</a></li>
+<li><a href="#verifying-the-download"
+id="toc-verifying-the-download">Verifying the Download</a>
+<ul>
+<li><a href="#signing-certificates"
+id="toc-signing-certificates">Signing Certificates</a></li>
+</ul></li>
 <li><a href="#installation" id="toc-installation">Installation</a></li>
 <li><a href="#first-run" id="toc-first-run">First Run</a>
 <ul>
@@ -87,6 +160,71 @@ href="https://www.foobar2000.org/components/view/foo_vis_milk2">component
 page</a> or the <a
 href="https://github.com/jecassis/foo_vis_milk2/releases/latest">GitHub
 Releases</a> page.</p>
+<h2 id="verifying-the-download">Verifying the Download</h2>
+<p>Starting with version 0.11.0, every <code>foo_vis_milk2.dll</code> in
+the package carries an Authenticode signature from
+<strong>KernelOops</strong>, timestamped by Microsoft's public
+time-stamping service. The signature confirms that a DLL, including one
+bundled with other software, is an unmodified official build.</p>
+<p>The signing certificates are self-signed and each is valid for only
+28 days, so Windows reports the signature as not trusted. To confirm it,
+check that the certificate's fingerprint appears in the <a
+href="#signing-certificates">list below</a>. The timestamp keeps a
+signature verifiable after its certificate expires. You don't need to
+install these certificates into a Windows certificate store, and
+shouldn't.</p>
+<p>To check every DLL in a package, run the following in PowerShell (set
+<code>$package</code> to the downloaded file):</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="va">$package</span> <span class="op">=</span> <span class="st">&quot;</span><span class="va">$HOME</span><span class="st">\Downloads\foo_vis_milk2-0.11.0.fb2k-component&quot;</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="va">$folder</span> <span class="op">=</span> <span class="fu">Join-Path</span> <span class="va">$env</span><span class="op">:</span><span class="va">TEMP</span> <span class="st">&#39;foo_vis_milk2-verify&#39;</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">Remove-Item</span> <span class="va">$folder</span> <span class="op">-</span>Recurse <span class="op">-</span>Force <span class="op">-</span>ErrorAction SilentlyContinue</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">New-Item</span> <span class="op">-</span>ItemType Directory <span class="op">-</span>Path <span class="va">$folder</span> <span class="op">|</span> <span class="fu">Out-Null</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>tar<span class="op">.</span><span class="fu">exe</span> <span class="op">-</span>xf <span class="va">$package</span> <span class="op">-</span>C <span class="va">$folder</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">Get-ChildItem</span> <span class="va">$folder</span> <span class="op">-</span>Recurse <span class="op">-</span>Filter <span class="op">*.</span><span class="fu">dll</span> <span class="op">|</span> <span class="fu">ForEach-Object</span> <span class="op">{</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="va">$signature</span> <span class="op">=</span> <span class="fu">Get-AuthenticodeSignature</span> <span class="va">$_</span><span class="op">.</span><span class="fu">FullName</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="va">$fingerprint</span> <span class="op">=</span> <span class="cf">if</span> <span class="op">(</span><span class="va">$signature</span><span class="op">.</span><span class="fu">SignerCertificate</span><span class="op">)</span> <span class="op">{</span> <span class="va">$signature</span><span class="op">.</span><span class="fu">SignerCertificate</span><span class="op">.</span><span class="fu">GetCertHashString</span><span class="op">(</span><span class="st">&#39;SHA256&#39;</span><span class="op">)</span> <span class="op">}</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="op">[</span>pscustomobject<span class="op">]</span>@<span class="op">{</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>        File        <span class="op">=</span> <span class="va">$_</span><span class="op">.</span><span class="fu">FullName</span> <span class="op">-replace</span> <span class="st">&#39;^.*?\\foo_vis_milk2-verify\\&#39;</span><span class="op">,</span> <span class="st">&#39;&#39;</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>        Status      <span class="op">=</span> <span class="va">$signature</span><span class="op">.</span><span class="fu">Status</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>        Fingerprint <span class="op">=</span> <span class="va">$fingerprint</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="op">}</span> <span class="op">|</span> <span class="fu">Format-Table</span> <span class="op">-</span>AutoSize</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Status</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>UnknownError</code></td>
+<td>Signed and unmodified. Windows does not trust the self-signed
+certificate, so compare <strong>Fingerprint</strong> with the list.</td>
+</tr>
+<tr>
+<td><code>HashMismatch</code></td>
+<td>Modified after signing. Do not use this DLL.</td>
+</tr>
+<tr>
+<td><code>NotSigned</code></td>
+<td>Not signed: a release before 0.11.0, or a rebuilt or modified
+DLL.</td>
+</tr>
+</tbody>
+</table>
+<p>To check a single DLL in File Explorer, open its <strong>Properties
+&gt; Digital Signatures</strong>, select <strong>KernelOops</strong>,
+then <strong>Details &gt; View Certificate &gt; Details</strong> and
+compare <strong>Thumbprint</strong> with the SHA-1 value in the list. If
+<strong>Digital Signature Details</strong> says "This digital signature
+is not valid", the DLL was modified.</p>
+<h3 id="signing-certificates">Signing Certificates</h3>
+<p>The same certificates sign <code>foo_vis_milk2</code>,
+<code>foo_vis_vumeter</code> and <code>foo_wavebar</code>.</p>
+<p>No signing certificates have been published yet.</p>
+
 <h2 id="installation">Installation</h2>
 <ol type="1">
 <li>Open foobar2000.</li>
@@ -254,6 +392,10 @@ SYSTEM can connect; network connections are rejected.</li>
 <li><strong>Enable Spout output</strong>: share the visualization with
 Spout-compatible applications on the same machine.</li>
 </ul>
+<p><strong>Share frames with other components</strong> is on by default:
+other components can show the visualization, for example as a
+background. Nothing extra runs until such a component asks for
+frames.</p>
 <p>See the <a href="manual.html">Manual</a> for controls, settings, and
 format details.</p>
 <!--

@@ -35,6 +35,8 @@
   <a href="presets.html">Presets</a>
   <a href="textures.html">Textures</a>
   <a href="resources.html">Resources</a>
+  <a href="frame_service.html">Frame Service</a>
+  <a href="protocol.html">Protocol</a>
 </nav>
 <nav id="TOC" role="doc-toc">
 <ul>
@@ -309,6 +311,13 @@ fullscreen instances.</li>
 <li><strong>Spout output</strong> — shares the live visualization as a
 GPU texture over <a href="https://spout.zeal.co/">Spout</a> (zero-copy
 DirectX 11 texture sharing) for OBS and other Spout-aware apps.</li>
+<li><strong>Frame service for other components</strong> — implements the
+MilkDrop 2 shared frame-source interface as a foobar2000 service (no
+extra DLL export): other components, such as container backgrounds, read
+CPU BGRA frames and drive presets from the same engine as the panel,
+through asynchronous GPU readback; with no panel open, an offscreen
+engine with its own audio stream runs only while a component is attached
+(<a href="frame_service.html">details</a>).</li>
 <li><strong>Per-pixel transparency through DirectComposition</strong> —
 a premultiplied-alpha swap chain bound to a composition visual for true
 per-pixel window transparency; capability-probed, with a clean fallback
@@ -461,13 +470,30 @@ contexts, reassembly of messages split across reads, and limits on
 message size (65,536 characters) and queued messages (64). The command
 parser rejects network/device preset paths, out-of-range virtual keys
 and oversized <code>SEND=</code> text.</li>
-<li>Incoming commands include preset next/previous, loading a preset by
-path (<code>PRESET=&lt;path&gt;</code>), screenshot capture, fullscreen
-toggle, cover refresh, clear texts/sprites, custom message injection,
-text/virtual-key input, preset lock/unlock, and a <code>STATE</code>
-request answered with <code>PRESET=&lt;path&gt;</code>,
-<code>SETTINGS|LOCKED=…|RANDOM=…|FTIMEBETWEENPRESETS=…</code>, and
-<code>PROFILE=&lt;path&gt;</code>.</li>
+<li>Incoming commands include preset next/previous/random, loading a
+preset by path (<code>PRESET=&lt;path&gt;</code>, which also makes its
+folder the preset folder), screenshot capture, fullscreen toggle and
+explicit enter/leave, cover refresh, clear texts/sprites, custom message
+injection, text/virtual-key input, preset lock/unlock, and a
+<code>STATE</code> request answered to the requesting client with
+<code>PRESET=&lt;path&gt;</code>,
+<code>SETTINGS|LOCKED=…|RANDOM=…|FTIMEBETWEENPRESETS=…|FULLSCREEN=…</code>,
+and <code>PROFILE=&lt;path&gt;</code>.</li>
+<li><strong>Versioned protocol</strong> (<a
+href="protocol.html">PROTOCOL.md</a>): a
+<code>HELLO</code>/<code>CAPS</code> handshake with feature flags,
+<code>HELP</code> and <code>HELP=JSON</code> generated from the command
+table, per-connection <code>STRICT</code> error replies,
+<code>END_BATCH</code>-terminated replies, locale-independent numbers,
+and <strong>change notifications</strong> (<code>PRESET=</code>,
+<code>SETTINGS|</code>), opted into per connection with
+<code>HELLO</code> or <code>NOTIFY</code>, written from a writer thread
+so neither the UI nor the render thread waits for a slow client, and not
+even looked for while no client wants them.</li>
+<li><strong>Embedding</strong>: <code>EMBED=&lt;window&gt;</code> and
+<code>BOUNDS=</code> show a floating visualization inside another window
+of foobar2000 (a theme's panel, for example) while it keeps running,
+including the round trip to fullscreen and back.</li>
 <li><strong>Standalone Remote application</strong> (adapted Milkwave
 Remote and upgraded to .NET 10) to drive the component over the pipe.
 The stock Milkwave Remote does <strong>not</strong> discover the

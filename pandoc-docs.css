@@ -124,6 +124,10 @@ pre code {
   padding: 0;
 }
 
+code.fingerprint {
+  word-break: break-all;
+}
+
 /* Override Pandoc's default token colors for better contrast on dark blocks. */
 div.sourceCode pre,
 pre.sourceCode,

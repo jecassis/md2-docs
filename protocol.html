@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Remote Control Protocol</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <link rel="stylesheet" href="pandoc-docs.css" />
+</head>
+<body>
+<nav class="doc-nav" aria-label="Documentation navigation">
+  <a href="index.html">Home</a>
+  <a href="highlights.html">Highlights</a>
+  <a href="install.html">Install</a>
+  <a href="manual.html">Manual</a>
+  <a href="presets.html">Presets</a>
+  <a href="textures.html">Textures</a>
+  <a href="resources.html">Resources</a>
+  <a href="frame_service.html">Frame Service</a>
+  <a href="protocol.html">Protocol</a>
+</nav>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#remote-control-protocol"
+id="toc-remote-control-protocol">Remote Control Protocol</a>
+<ul>
+<li><a href="#connecting" id="toc-connecting">Connecting</a></li>
+<li><a href="#messages" id="toc-messages">Messages</a></li>
+<li><a href="#commands" id="toc-commands">Commands</a></li>
+<li><a href="#replies" id="toc-replies">Replies</a>
+<ul>
+<li><a href="#state" id="toc-state">State</a></li>
+<li><a href="#handshake" id="toc-handshake">Handshake</a></li>
+<li><a href="#help" id="toc-help">Help</a></li>
+<li><a href="#errors" id="toc-errors">Errors</a></li>
+</ul></li>
+<li><a href="#notifications"
+id="toc-notifications">Notifications</a></li>
+<li><a href="#embedding" id="toc-embedding">Embedding</a></li>
+<li><a href="#example" id="toc-example">Example</a></li>
+<li><a href="#changes" id="toc-changes">Changes</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="remote-control-protocol">Remote Control Protocol</h1>
+<p>Programs on the same computer control a running visualization through
+a named pipe: they load presets, lock them, go fullscreen, show
+messages, follow the current preset and settings, and can show the
+visualization inside one of foobar2000's own windows. The command format
+follows <a href="https://github.com/IkeC/Milkwave">Milkwave</a>'s. This
+page is the reference for writing such a client; <a
+href="manual.html#named-pipe-remote-control">MANUAL.md</a> covers turning
+the pipe on.</p>
+<p>The protocol is the supported way to drive the component from
+scripts, themes and other programs. Unlike the configuration GUIDs
+listed in the manual, which may change in any release, what this page
+describes only grows: commands, replies and fields are added, never
+removed or changed incompatibly.</p>
+<h2 id="connecting">Connecting</h2>
+<p><strong>Enable remote control</strong> in <strong>File &gt;
+Preferences &gt; Advanced &gt; Visualizations &gt; MilkDrop</strong>
+turns the pipe on. It is a user setting; no command can turn it on.
+Visualizations read it when they start.</p>
+<p>Each running visualization (panel or floating window) has its own
+pipe:</p>
+<p><code>\\.\pipe\Milkwave_&lt;foobar2000 process ID&gt;_&lt;instance ID&gt;</code></p>
+<ul>
+<li>Only local clients connect, and only the Windows user running
+foobar2000 and SYSTEM have access.</li>
+<li>The pipe is in <strong>message mode</strong>. Each message carries
+one command or one reply. Open it for reading and writing, and switch
+the client handle to message read mode
+(<code>PIPE_READMODE_MESSAGE</code>).</li>
+<li>Text is <strong>UTF-16LE</strong>, the native Windows wide-character
+encoding. A terminating null character is optional on commands; every
+message the component sends ends with one. UTF-8 is not understood: a
+UTF-8 command arrives as unrelated characters and is ignored.</li>
+<li>Commands longer than 65,536 characters are discarded, as are
+commands that arrive while 64 earlier ones are still waiting to be
+handled.</li>
+<li>Any number of clients can be connected to the same pipe.</li>
+</ul>
+<p>To find a visualization, list <code>\\.\pipe\</code> for names
+starting with <code>Milkwave_&lt;process ID&gt;_</code>. With several
+visualizations open, connect to each and send <code>HELLO</code>: the
+<code>CAPS</code> reply tells them apart (see <a
+href="#handshake">Handshake</a>).</p>
+<p>The stock Milkwave Remote looks for
+<code>Milkwave_&lt;process ID&gt;</code> only and does not find these
+pipes.</p>
+<h2 id="messages">Messages</h2>
+<p>A command is one of:</p>
+<ul>
+<li><code>NAME</code>, such as <code>STATE</code>;</li>
+<li><code>NAME=&lt;value&gt;</code>, such as
+<code>PRESET_LOCK=1</code>;</li>
+<li><code>NAME|&lt;key&gt;=&lt;value&gt;|&lt;key&gt;=&lt;value&gt;...</code>,
+such as <code>MSG|TEXT=Hello</code>.</li>
+</ul>
+<p>Names and keys are not case-sensitive, and spaces around the command
+and its value are ignored. Values that are flags accept <code>1</code>,
+<code>TRUE</code>, <code>ON</code>, <code>YES</code>, <code>LOCK</code>
+or <code>LOCKED</code> and <code>0</code>, <code>FALSE</code>,
+<code>OFF</code>, <code>NO</code>, <code>UNLOCK</code> or
+<code>UNLOCKED</code>.</p>
+<p>Numbers do not depend on any locale. The component writes and reads
+<code>.</code> as the decimal separator and no digit grouping. Whole
+numbers may be decimal or hexadecimal written <code>0x...</code>. The
+component writes decimals in their shortest exact form, so
+<code>120</code>, <code>8.5</code> and <code>0.1</code> rather than
+<code>120.000000</code>.</p>
+<p>Commands run asynchronously in the order each client sends them. A
+command that changes something (loads a preset, for example) has
+finished when the change is reported (see <a
+href="#notifications">Notifications</a>), not when the command is
+read.</p>
+<h2 id="commands">Commands</h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Group</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SIGNAL|NEXT_PRESET</code></td>
+<td>presets</td>
+<td>Loads the next preset.</td>
+</tr>
+<tr>
+<td><code>SIGNAL|PREV_PRESET</code></td>
+<td>presets</td>
+<td>Loads the previous preset.</td>
+</tr>
+<tr>
+<td><code>SIGNAL|RANDOM_PRESET</code></td>
+<td>presets</td>
+<td>Loads a random preset other than the current one.</td>
+</tr>
+<tr>
+<td><code>PRESET=&lt;path&gt;</code></td>
+<td>presets</td>
+<td>Loads a preset file. A relative path is resolved against the preset
+folder. A preset in another folder makes that folder the preset folder,
+so the next and previous presets come from it, unless the preset is
+already in a recursive preset list. Network
+(<code>\\server\share</code>) and device (<code>\\?\</code>,
+<code>\\.\</code>) paths are refused.</td>
+</tr>
+<tr>
+<td><code>PRESET_LOCK=&lt;0|1&gt;</code></td>
+<td>presets</td>
+<td>Locks or unlocks the current preset.
+<code>SIGNAL|PRESET_LOCK=&lt;0|1&gt;</code> is the same.</td>
+</tr>
+<tr>
+<td><code>SIGNAL|FULLSCREEN</code></td>
+<td>display</td>
+<td>Toggles fullscreen.</td>
+</tr>
+<tr>
+<td><code>FULLSCREEN=&lt;0|1&gt;</code></td>
+<td>display</td>
+<td>Enters or leaves fullscreen; nothing happens when it already is in
+that state.</td>
+</tr>
+<tr>
+<td><code>SIGNAL|CAPTURE</code></td>
+<td>display</td>
+<td>Saves a screenshot. <code>CAPTURE</code> is the same.</td>
+</tr>
+<tr>
+<td><code>EMBED=&lt;window handle&gt;</code></td>
+<td>display</td>
+<td>Moves the floating visualization into a window of foobar2000's main
+thread; <code>0</code> moves it back. See <a
+href="#embedding">Embedding</a>.</td>
+</tr>
+<tr>
+<td><code>BOUNDS=&lt;x&gt;,&lt;y&gt;,&lt;width&gt;,&lt;height&gt;</code></td>
+<td>display</td>
+<td>Places the embedded visualization in its host's client area, in
+pixels; a zero width or height hides it.</td>
+</tr>
+<tr>
+<td><code>SIGNAL|COVER_CHANGED</code></td>
+<td>sprites</td>
+<td>Shows the album art sprite again. <code>SIGNAL|SHOW_COVER</code> is
+the same.</td>
+</tr>
+<tr>
+<td><code>CLEARSPRITES</code></td>
+<td>sprites</td>
+<td>Removes every sprite.</td>
+</tr>
+<tr>
+<td><code>MSG|TEXT=&lt;text&gt;</code></td>
+<td>text</td>
+<td>Shows a message (in message slot 99). Other fields are ignored for
+now.</td>
+</tr>
+<tr>
+<td><code>MSG=&lt;text&gt;</code></td>
+<td>text</td>
+<td>Shows a message.</td>
+</tr>
+<tr>
+<td><code>CLEARTEXTS</code></td>
+<td>text</td>
+<td>Hides the text on screen.</td>
+</tr>
+<tr>
+<td><code>SEND=&lt;text&gt;</code></td>
+<td>input</td>
+<td>Types up to 256 characters, as if typed on the keyboard; line breaks
+are removed.</td>
+</tr>
+<tr>
+<td><code>SEND=0xNN</code></td>
+<td>input</td>
+<td>Presses and releases a virtual key
+(<code>0x01</code>-<code>0xFE</code>).</td>
+</tr>
+<tr>
+<td><code>STATE</code></td>
+<td>session</td>
+<td>Replies with the current preset and settings.</td>
+</tr>
+<tr>
+<td><code>HELLO|CLIENT=&lt;name&gt;|PROTO=&lt;number&gt;</code></td>
+<td>session</td>
+<td>Replies with the protocol revision, this visualization and its
+features, and turns on <a href="#notifications">notifications</a> for
+this connection. Both fields are optional.</td>
+</tr>
+<tr>
+<td><code>HELP[=&lt;command, group or JSON&gt;]</code></td>
+<td>session</td>
+<td>Lists the commands.</td>
+</tr>
+<tr>
+<td><code>STRICT[=&lt;0|1&gt;]</code></td>
+<td>session</td>
+<td>Turns error replies on or off for this connection.</td>
+</tr>
+<tr>
+<td><code>NOTIFY[=&lt;0|1&gt;]</code></td>
+<td>session</td>
+<td>Turns <a href="#notifications">notifications</a> on or off for this
+connection.</td>
+</tr>
+</tbody>
+</table>
+<p><code>HELP</code> lists the commands the running component accepts,
+from the same table it parses commands with, so a client can check for a
+command before relying on it.</p>
+<h2 id="replies">Replies</h2>
+<p>Commands that answer (<code>STATE</code>, <code>HELLO</code>,
+<code>HELP</code>, <code>STRICT</code>, <code>NOTIFY</code>,
+<code>EMBED</code>, and failed commands while <code>STRICT</code> is on)
+reply to the client that sent them only. The reply is a batch of
+messages that ends with <code>END_BATCH</code>. No other message comes
+between the messages of a batch; <a
+href="#notifications">notifications</a> may come between batches.</p>
+<h3 id="state">State</h3>
+<p><code>STATE</code> replies:</p>
+<pre class="text"><code>PRESET=&lt;absolute path of the current preset&gt;
+SETTINGS|LOCKED=&lt;0|1&gt;|RANDOM=&lt;0|1&gt;|FTIMEBETWEENPRESETS=&lt;seconds&gt;|FULLSCREEN=&lt;0|1&gt;
+PROFILE=&lt;the milkdrop2 folder of the foobar2000 profile&gt;
+END_BATCH</code></pre>
+<p><code>PRESET=</code> is left out when no preset is known yet, and
+<code>PROFILE=</code> when the folder is unknown. <code>RANDOM=1</code>
+means presets change in random order, <code>0</code> in sequence. More
+<code>SETTINGS</code> fields may be added; ignore the ones you do not
+know.</p>
+<h3 id="handshake">Handshake</h3>
+<p><code>HELLO</code> replies with one <code>CAPS</code> message, then
+<code>END_BATCH</code>:</p>
+<pre class="text"><code>CAPS|PROTO=1|APP=foobar2000|BUILD=&lt;component version&gt;|INST=&lt;instance ID&gt;|PID=&lt;process ID&gt;|HWND=&lt;window&gt;|FLOATING=&lt;0|1&gt;|EMBEDDED=&lt;host window or 0&gt;|F=&lt;features&gt;|PROFILE=&lt;path&gt;</code></pre>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PROTO</code></td>
+<td>Protocol revision. It goes up whenever a command, reply, field or
+notification is added.</td>
+</tr>
+<tr>
+<td><code>BUILD</code></td>
+<td>Component version, for diagnostics.</td>
+</tr>
+<tr>
+<td><code>INST</code>, <code>PID</code></td>
+<td>The instance ID and process ID in the pipe's name.</td>
+</tr>
+<tr>
+<td><code>HWND</code></td>
+<td>The visualization's window, as a decimal number (see <a
+href="#embedding">Embedding</a> for how handles are written).</td>
+</tr>
+<tr>
+<td><code>FLOATING</code></td>
+<td><code>1</code> for a floating visualization window, the only kind
+<code>EMBED</code> accepts.</td>
+</tr>
+<tr>
+<td><code>EMBEDDED</code></td>
+<td>The window it is embedded in, or <code>0</code>.</td>
+</tr>
+<tr>
+<td><code>F</code></td>
+<td>Comma-separated features (see below). New ones are added at the
+end.</td>
+</tr>
+<tr>
+<td><code>PROFILE</code></td>
+<td>The <code>milkdrop2</code> folder of the foobar2000 profile; left
+out when unknown.</td>
+</tr>
+</tbody>
+</table>
+<p>Features in revision 1: <code>STATE</code> (the <code>STATE</code>
+reply goes to its client only and includes <code>FULLSCREEN</code>),
+<code>PUSH</code> (<a href="#notifications">notifications</a>),
+<code>HELP</code>, <code>STRICT</code>, <code>RANDOM</code>
+(<code>SIGNAL|RANDOM_PRESET</code>), <code>FULLSCREEN</code>
+(<code>FULLSCREEN=&lt;0|1&gt;</code>), <code>FOLDER</code>
+(<code>PRESET=</code> changes the preset folder), <code>EMBED</code>
+(<code>EMBED</code> and <code>BOUNDS</code>) and <code>NOTIFY</code>
+(notifications are off until <code>HELLO</code> or <code>NOTIFY</code>
+turns them on).</p>
+<p>A visualization that does not answer <code>HELLO</code> within about
+half a second predates this protocol: only the commands in the <a
+href="manual.html#named-pipe-remote-control">manual</a> of that version
+are available, and its <code>STATE</code> reply goes to every
+client.</p>
+<h3 id="help">Help</h3>
+<p><code>HELP</code> replies with one line per command,
+<code>HELP=&lt;group&gt;</code> (such as <code>HELP=presets</code>) with
+the commands of a group, and <code>HELP=&lt;command&gt;</code> (such as
+<code>HELP=PRESET</code> or <code>HELP=NEXT_PRESET</code>) with that
+command:</p>
+<pre class="text"><code>HELP|&lt;group&gt;|&lt;description&gt;|&lt;usage&gt;</code></pre>
+<p>The group and the description never contain <code>|</code>; the
+usage, last, may. A topic that matches nothing replies
+<code>ERR|HELP|no such command or group</code>.</p>
+<p><code>HELP=JSON</code> replies with the same table as JSON, split
+into parts of up to 8,000 characters:</p>
+<pre class="text"><code>HELP_JSON_BEGIN|PARTS=&lt;n&gt;
+HELP_JSON|1|&lt;first part&gt;
+...
+HELP_JSON|&lt;n&gt;|&lt;last part&gt;
+END_BATCH</code></pre>
+<p>Join the parts in order to get
+<code>{"protocol":1,"features":"...","commands":[{"usage":"...","group":"...","description":"..."},...]}</code>.</p>
+<h3 id="errors">Errors</h3>
+<p>By default, unknown commands and commands that cannot be carried out
+are ignored, as before this protocol. <code>STRICT</code> (or
+<code>STRICT=1</code>) turns on error replies for the connection and
+replies <code>STRICT=1</code>; <code>STRICT=0</code> turns them off
+again. While it is on:</p>
+<ul>
+<li>a command the component does not know replies
+<code>ERR|UNKNOWN|&lt;the first 80 characters of the command&gt;</code>;</li>
+<li>a command that is refused or fails replies
+<code>ERR|&lt;command&gt;|&lt;reason&gt;</code>, where the command is
+the name without <code>SIGNAL|</code>, such as
+<code>ERR|PRESET|network and device paths are not allowed</code> or
+<code>ERR|EMBED|leave fullscreen first</code>.</li>
+</ul>
+<p>Each error is a batch of its own, ended by
+<code>END_BATCH</code>.</p>
+<h2 id="notifications">Notifications</h2>
+<p>A client can ask to be told when the current preset or the settings
+in <code>SETTINGS</code> change, whatever changed them (a command, the
+keyboard, the preset timer or the preferences):</p>
+<pre class="text"><code>PRESET=&lt;absolute path of the new preset&gt;
+SETTINGS|LOCKED=&lt;0|1&gt;|RANDOM=&lt;0|1&gt;|FTIMEBETWEENPRESETS=&lt;seconds&gt;|FULLSCREEN=&lt;0|1&gt;</code></pre>
+<p>Notifications are off for a new connection, so clients written before
+this protocol receive only replies to their own commands.
+<code>HELLO</code> turns them on, as does <code>NOTIFY</code> (or
+<code>NOTIFY=1</code>); <code>NOTIFY=0</code> turns them off again.
+<code>NOTIFY</code> replies <code>NOTIFY=1</code> or
+<code>NOTIFY=0</code> and <code>END_BATCH</code>. While no connection
+wants notifications, the visualization does not look for changes at
+all.</p>
+<p><code>PRESET=</code> is sent when the preset changes,
+<code>SETTINGS|</code> when any of its fields does, each with every
+field. Changes are checked about ten times a second (five while the
+visualization is hidden), so changes closer together arrive as one
+notification, and the last state always arrives. Notifications are not
+followed by <code>END_BATCH</code>. They have the same form as the
+<code>STATE</code> reply, so a client can handle both the same way: send
+<code>STATE</code> once after turning notifications on, then wait for
+notifications instead of asking again.</p>
+<h2 id="embedding">Embedding</h2>
+<p><code>EMBED=&lt;window handle&gt;</code> moves a floating
+visualization window (opened with <strong>View &gt;
+Visualizations</strong>) into another window, such as a Spider Monkey
+Panel or another component's panel, which then hosts it like a child
+control. The visualization keeps running: its preset, lock and settings
+are not affected.</p>
+<ul>
+<li>The host must be a window of foobar2000's main thread in the same
+process. Only the low 32 bits of a window handle are significant, also
+in 64-bit foobar2000, so handles are written as 32-bit numbers: decimal
+(such as Spider Monkey Panel's <code>window.ID</code>), negative decimal
+for their signed form, or hexadecimal. The component writes them as
+unsigned decimal.</li>
+<li>Only a floating visualization can be embedded
+(<code>CAPS|FLOATING=1</code>); panels in a layout stay where the layout
+puts them. It cannot be embedded while fullscreen, or while its desktop
+transparency (F10) is on, and transparency cannot be turned on while it
+is embedded.</li>
+<li>The floating window is hidden while the visualization is embedded,
+and the visualization stays hidden until <code>BOUNDS=</code> places it.
+<code>EMBED</code> replies <code>EMBED=&lt;host window&gt;</code> and
+<code>END_BATCH</code>.</li>
+<li><code>BOUNDS=&lt;x&gt;,&lt;y&gt;,&lt;width&gt;,&lt;height&gt;</code>
+sets its place in the host's client area, in physical pixels. A zero
+width or height hides it, and rendering pauses while it is hidden. Send
+it again whenever the host's layout changes.</li>
+<li>Fullscreen (<code>FULLSCREEN=1</code>,
+<code>SIGNAL|FULLSCREEN</code>, double-click or the keyboard) works as
+usual, and leaving it returns the visualization to the host at the last
+<code>BOUNDS</code>. <code>BOUNDS</code> received while fullscreen are
+applied when it ends.</li>
+<li><code>EMBED=0</code> moves the visualization back into the floating
+window and shows it again; while fullscreen, it does so when fullscreen
+ends. Embedding into another host moves it there directly.</li>
+<li>When the host is destroyed, the visualization moves back into the
+floating window, which is shown again (except while foobar2000 is
+exiting). When the floating window is closed while the visualization is
+embedded, the visualization closes with it.</li>
+</ul>
+<p>A theme typically opens the floating window once, connects to its
+pipe, sends <code>HELLO</code> to confirm <code>FLOATING=1</code>, then
+<code>EMBED=&lt;window.ID&gt;</code> and <code>BOUNDS=...</code>
+whenever its layout changes.</p>
+<h2 id="example">Example</h2>
+<pre class="text"><code>&gt; HELLO|CLIENT=MyTheme|PROTO=1
+&lt; CAPS|PROTO=1|APP=foobar2000|BUILD=0.10.6|INST=0|PID=4242|HWND=1311028|FLOATING=1|EMBEDDED=0|F=STATE,PUSH,HELP,STRICT,RANDOM,FULLSCREEN,FOLDER,EMBED,NOTIFY|PROFILE=C:\foobar2000\profile\milkdrop2\
+&lt; END_BATCH
+&gt; STRICT
+&lt; STRICT=1
+&lt; END_BATCH
+&gt; STATE
+&lt; PRESET=C:\foobar2000\profile\milkdrop2\presets\Smoke\Smoke 1998.milk
+&lt; SETTINGS|LOCKED=1|RANDOM=0|FTIMEBETWEENPRESETS=120|FULLSCREEN=0
+&lt; PROFILE=C:\foobar2000\profile\milkdrop2\
+&lt; END_BATCH
+&gt; EMBED=853920
+&lt; EMBED=853920
+&lt; END_BATCH
+&gt; BOUNDS=24,96,1280,540
+&gt; PRESET_LOCK=0
+&lt; SETTINGS|LOCKED=0|RANDOM=0|FTIMEBETWEENPRESETS=120|FULLSCREEN=0
+&gt; SIGNAL|NEXT_PRESET
+&lt; PRESET=C:\foobar2000\profile\milkdrop2\presets\Smoke\Smoke Rings.milk</code></pre>
+<h2 id="changes">Changes</h2>
+<p>Revision 1 (version 0.10.6):</p>
+<ul>
+<li><code>STATE</code> replies only to the client that asked, end with
+<code>END_BATCH</code>, and include <code>FULLSCREEN</code>.
+<code>FTIMEBETWEENPRESETS</code> no longer depends on the locale and has
+no trailing zeros.</li>
+<li>Notifications (off until <code>HELLO</code> or <code>NOTIFY</code>
+turns them on), <code>HELLO</code>, <code>HELP</code>,
+<code>STRICT</code>, <code>NOTIFY</code>,
+<code>SIGNAL|RANDOM_PRESET</code>, <code>FULLSCREEN=&lt;0|1&gt;</code>,
+<code>EMBED</code> and <code>BOUNDS</code> are new.</li>
+<li><code>PRESET=</code> with a preset in another folder makes that
+folder the preset folder.</li>
+<li>An unrecognized flag value, such as <code>PRESET_LOCK=maybe</code>,
+is refused (an error while <code>STRICT</code> is on) rather than
+treated as an unknown command.</li>
+</ul>
+<footer class="doc-footer">
+  <a href="index.html">Return to Home</a>
+</footer>
+</body>
+</html>
